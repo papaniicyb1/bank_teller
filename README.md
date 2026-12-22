@@ -128,10 +128,12 @@ production-readiness or compliance certification.
 - **Authentication and access control:** customer/staff authentication,
   authenticator OTP, server-side role checks, OTP-confirmed password reset,
   session invalidation, email/IP login throttling, pseudonymized failed/locked
-  login audit records, environment validation, and local secret rotation.
-  Customer reset requires the enrolled authenticator; customer recovery codes,
-  device history, idle-time warnings, and email/SMS reset delivery are not
-  available. Local super-admin authenticator recovery is documented above.
+  login audit records, environment validation, local secret rotation, and a
+  five-minute warning before the 30-minute idle session expires for customers
+  and staff. Customer reset requires the enrolled authenticator; single-use
+  reset tokens, recovery codes, device history, and email/SMS reset delivery
+  are not available. Local super-admin authenticator recovery is documented
+  above.
 - **Accounts and ledger:** integer-minor-unit USD balances and balanced, idempotent
   ledger movements for teller operations, same-bank transfers, simulated
   payments, and loan servicing.

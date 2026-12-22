@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { UserRole } from "@prisma/client";
 import { auth } from "@/auth";
+import { SessionIdleTimeout } from "@/components/auth/session-idle-timeout";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { prisma } from "@/lib/prisma";
 
@@ -77,6 +78,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </nav>
       </aside>
       <main className="md:ml-60">
+        <SessionIdleTimeout signInPath="/admin/login?sessionExpired=1" />
         <header className="flex items-center justify-between border-b border-zinc-200 bg-white px-6 py-4">
           <div>
             <span className="font-semibold">Operations</span>

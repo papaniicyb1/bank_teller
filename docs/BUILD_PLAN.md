@@ -181,7 +181,8 @@ Audit log | Read-only searchable table
 - [ ] Login throttling by email and by IP. Audit failed and locked attempts.
 - [ ] `middleware.ts` protecting `/portal/**` and `/admin/**`. Staff login at `/admin/login`.
 - [ ] Origin check and rate limits on API routes. CSP header. Canonical origin and trusted hosts from `AUTH_URL`.
-- [ ] Password reset (single-use time-limited token plus authenticator), recovery codes, device and login history, idle timeout warning.
+- [ ] Password reset (single-use time-limited token plus authenticator), recovery codes, and device and login history.
+- [x] Warn signed-in customers and staff before the 30-minute idle session expires.
 - [ ] Scheduled payment route: keep returning 503 unless `CRON_SECRET` is set and the caller is the configured scheduler. Idempotent processing.
 
 ### B. Honesty config and UI system (P0)

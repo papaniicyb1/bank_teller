@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { SessionIdleTimeout } from "@/components/auth/session-idle-timeout";
 import { prisma } from "@/lib/prisma";
 import { siteConfig } from "@/config/site";
 
@@ -38,6 +39,7 @@ export default async function PortalLayout({ children }: { children: React.React
         </nav>
       </aside>
       <main className="md:ml-64 print:ml-0">
+        <SessionIdleTimeout signInPath="/login?sessionExpired=1" />
         <header className="border-b border-slate-200 bg-white px-6 py-4 print:hidden">
           <div className="flex items-center justify-between">
             <span className="font-semibold">Customer portal</span>

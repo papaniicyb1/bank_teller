@@ -1,0 +1,528 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CUSTOMER
+  TELLER
+  CUSTOMER_SERVICE
+  LOAN_OFFICER
+  BRANCH_MANAGER
+  COMPLIANCE_OFFICER
+  SUPER_ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  PENDING_OTP
+  LOCKED
+  DISABLED
+}
+
+enum KycStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  QUERY
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  CLOSED
+}
+
+enum AccountStatus {
+  ACTIVE
+  FROZEN
+  CLOSED
+}
+
+enum AccountType {
+  SAVINGS
+  CURRENT
+  FIXED_DEPOSIT
+}
+
+enum AccountApplicationStatus {
+  PENDING
+  QUERY
+  APPROVED
+  REJECTED
+}
+
+enum TransactionType {
+  DEPOSIT
+  WITHDRAWAL
+  TRANSFER
+  REVERSAL
+  PAYMENT
+  LOAN_DISBURSEMENT
+  LOAN_REPAYMENT
+  GOAL_FUNDING
+}
+
+enum BillPaymentType {
+  ELECTRICITY
+  WATER
+  AIRTIME
+  INTERNET
+}
+
+enum ScheduledPaymentFrequency {
+  ONCE
+  MONTHLY
+}
+
+enum ScheduledPaymentStatus {
+  ACTIVE
+  PAUSED
+  PROCESSING
+  COMPLETED
+  CANCELLED
+  FAILED
+}
+
+enum TransactionStatus {
+  PENDING
+  POSTED
+  FAILED
+  REVERSED
+}
+
+enum LedgerAccountType {
+  CUSTOMER_DEPOSIT
+  CASH_ON_HAND
+  CLEARING
+  LOAN_RECEIVABLE
+  LOAN_INTEREST_INCOME
+  SAVINGS_GOAL
+}
+
+enum LedgerNormalSide {
+  DEBIT
+  CREDIT
+}
+
+enum ApprovalRequestType {
+  ACCOUNT_STATUS_CHANGE
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum NotificationCategory {
+  ACCOUNT
+  TRANSACTION
+  SERVICE
+  MARKETING
+}
+
+model User {
+  id                     String                  @id @default(cuid())
+  email                  String                  @unique
+  phone                  String                  @unique
+  passwordHash           String
+  role                   UserRole
+  status                 UserStatus              @default(ACTIVE)
+  otpSecret              String?
+  otpEnabled             Boolean                 @default(false)
+  authVersion            Int                     @default(0)
+  customer               Customer?
+  staff                  Staff?
+  notifications          Notification[]
+  notificationPreference NotificationPreference?
+  auditLogs              AuditLog[]
+  approvalsMade          Approval[]              @relation("ApprovalMaker")
+  approvalsChecked       Approval[]              @relation("ApprovalChecker")
+  ticketAssignments      Ticket[]                @relation("TicketAssignee")
+  ticketMessages         TicketMessage[]
+  kycReviews             Customer[]              @relation("KycReviewer")
+  reviewedApplications   AccountApplication[]    @relation("ApplicationReviewer")
+  recommendedLoans       Loan[]                  @relation("LoanRecommender")
+  decidedLoans           Loan[]                  @relation("LoanDecider")
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
+}
+
+model Customer {
+  id                String               @id @default(cuid())
+  userId            String               @unique
+  user              User                 @relation(fields: [userId], references: [id])
+  fullName          String
+  dateOfBirth       DateTime
+  address           String
+  kycStatus         KycStatus            @default(PENDING)
+  kycDecisionReason String?
+  kycReviewedAt     DateTime?
+  kycReviewerId     String?
+  kycReviewer       User?                @relation("KycReviewer", fields: [kycReviewerId], references: [id])
+  accounts          Account[]
+  beneficiaries     Beneficiary[]
+  loans             Loan[]
+  tickets           Ticket[]
+  applications      AccountApplication[]
+  billPayments      BillPayment[]
+  scheduledPayments ScheduledPayment[]
+  savingsGoals      SavingsGoal[]
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+}
+
+model Branch {
+  id           String               @id @default(cuid())
+  name         String
+  code         String               @unique
+  location     String
+  staff        Staff[]
+  accounts     Account[]
+  applications AccountApplication[]
+  loans        Loan[]
+}
+
+model Staff {
+  id          String @id @default(cuid())
+  userId      String @unique
+  user        User   @relation(fields: [userId], references: [id])
+  staffNumber String @unique
+  branchId    String
+  branch      Branch @relation(fields: [branchId], references: [id])
+}
+
+model AccountProduct {
+  id             String               @id @default(cuid())
+  name           String
+  type           AccountType
+  interestRate   Int
+  fees           Int
+  minimumBalance Int
+  accounts       Account[]
+  applications   AccountApplication[]
+}
+
+model Account {
+  id                String              @id @default(cuid())
+  number            String              @unique
+  customerId        String
+  customer          Customer            @relation(fields: [customerId], references: [id])
+  productId         String
+  product           AccountProduct      @relation(fields: [productId], references: [id])
+  branchId          String
+  branch            Branch              @relation(fields: [branchId], references: [id])
+  status            AccountStatus       @default(ACTIVE)
+  balance           Int                 @default(0)
+  ledgerAccountId   String?             @unique
+  ledgerAccount     LedgerAccount?      @relation(fields: [ledgerAccountId], references: [id], onDelete: Restrict)
+  cards             Card[]
+  billPayments      BillPayment[]
+  scheduledPayments ScheduledPayment[]
+  application       AccountApplication?
+  loans             Loan[]
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+}
+
+model Transaction {
+  id             String            @id @default(cuid())
+  reference      String            @unique
+  type           TransactionType
+  status         TransactionStatus @default(PENDING)
+  amount         Int
+  initiatedBy    String
+  idempotencyKey String            @unique
+  requestHash    String
+  ledgerEntries  LedgerEntry[]
+  billPayment    BillPayment?
+  disbursedLoans Loan[]            @relation("LoanDisbursement")
+  loanRepayments LoanRepayment[]
+  createdAt      DateTime          @default(now())
+  postedAt       DateTime?
+}
+
+model AccountApplication {
+  id               String                   @id @default(cuid())
+  reference        String                   @unique
+  customerId       String
+  customer         Customer                 @relation(fields: [customerId], references: [id])
+  productId        String
+  product          AccountProduct           @relation(fields: [productId], references: [id])
+  branchId         String
+  branch           Branch                   @relation(fields: [branchId], references: [id])
+  status           AccountApplicationStatus @default(PENDING)
+  customerResponse String?
+  reviewNote       String?
+  reviewedById     String?
+  reviewedBy       User?                    @relation("ApplicationReviewer", fields: [reviewedById], references: [id])
+  reviewedAt       DateTime?
+  accountId        String?                  @unique
+  account          Account?                 @relation(fields: [accountId], references: [id])
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
+
+  @@index([status, createdAt])
+  @@index([customerId, status])
+}
+
+model LedgerAccount {
+  id          String            @id @default(cuid())
+  code        String            @unique
+  name        String
+  type        LedgerAccountType
+  normalSide  LedgerNormalSide
+  currency    String            @default("GHS")
+  balance     Int               @default(0)
+  account     Account?
+  savingsGoal SavingsGoal?
+  entries     LedgerEntry[]
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+}
+
+model SavingsGoal {
+  id              String        @id @default(cuid())
+  customerId      String
+  customer        Customer      @relation(fields: [customerId], references: [id])
+  name            String
+  targetAmount    Int
+  currentAmount   Int           @default(0)
+  ledgerAccountId String        @unique
+  ledgerAccount   LedgerAccount @relation(fields: [ledgerAccountId], references: [id], onDelete: Restrict)
+  status          String        @default("ACTIVE")
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([customerId, status])
+}
+
+model LedgerEntry {
+  id              String        @id @default(cuid())
+  transactionId   String
+  transaction     Transaction   @relation(fields: [transactionId], references: [id])
+  ledgerAccountId String
+  ledgerAccount   LedgerAccount @relation(fields: [ledgerAccountId], references: [id])
+  debit           Int           @default(0)
+  credit          Int           @default(0)
+  createdAt       DateTime      @default(now())
+
+  @@unique([transactionId, ledgerAccountId])
+}
+
+model BillPayment {
+  id               String          @id @default(cuid())
+  customerId       String
+  customer         Customer        @relation(fields: [customerId], references: [id])
+  accountId        String
+  account          Account         @relation(fields: [accountId], references: [id])
+  transactionId    String          @unique
+  transaction      Transaction     @relation(fields: [transactionId], references: [id])
+  type             BillPaymentType
+  accountReference String
+  createdAt        DateTime        @default(now())
+
+  @@index([customerId, createdAt])
+}
+
+model ScheduledPayment {
+  id                  String                    @id @default(cuid())
+  requestKey          String                    @unique
+  customerId          String
+  customer            Customer                  @relation(fields: [customerId], references: [id])
+  accountId           String
+  account             Account                   @relation(fields: [accountId], references: [id])
+  type                BillPaymentType
+  accountReference    String
+  amount              Int
+  frequency           ScheduledPaymentFrequency
+  dayOfMonth          Int                       @default(1)
+  remainingRuns       Int                       @default(1)
+  nextRunAt           DateTime
+  lastRunAt           DateTime?
+  processingStartedAt DateTime?
+  lastError           String?
+  status              ScheduledPaymentStatus    @default(ACTIVE)
+  createdAt           DateTime                  @default(now())
+  updatedAt           DateTime                  @updatedAt
+
+  @@index([status, nextRunAt])
+  @@index([customerId, createdAt])
+}
+
+model Beneficiary {
+  id            String   @id @default(cuid())
+  customerId    String
+  customer      Customer @relation(fields: [customerId], references: [id])
+  name          String
+  bank          String
+  accountNumber String
+  createdAt     DateTime @default(now())
+}
+
+model Card {
+  id         String  @id @default(cuid())
+  accountId  String
+  account    Account @relation(fields: [accountId], references: [id])
+  last4      String
+  type       String
+  status     String
+  limitPese  Int
+  reviewNote String?
+}
+
+model Loan {
+  id                        String          @id @default(cuid())
+  customerId                String
+  customer                  Customer        @relation(fields: [customerId], references: [id])
+  branchId                  String
+  branch                    Branch          @relation(fields: [branchId], references: [id])
+  accountId                 String
+  account                   Account         @relation(fields: [accountId], references: [id])
+  amount                    Int
+  rate                      Int             @default(1200)
+  term                      Int
+  status                    String          @default("PENDING")
+  recommendationNote        String?
+  recommendedById           String?
+  recommendedBy             User?           @relation("LoanRecommender", fields: [recommendedById], references: [id])
+  decisionNote              String?
+  decidedById               String?
+  decidedBy                 User?           @relation("LoanDecider", fields: [decidedById], references: [id])
+  disbursementTransactionId String?
+  disbursementTransaction   Transaction?    @relation("LoanDisbursement", fields: [disbursementTransactionId], references: [id])
+  repayments                LoanRepayment[]
+  createdAt                 DateTime        @default(now())
+  updatedAt                 DateTime        @updatedAt
+
+  @@index([branchId, status, createdAt])
+  @@index([customerId, status])
+}
+
+model LoanRepayment {
+  id              String       @id @default(cuid())
+  loanId          String
+  loan            Loan         @relation(fields: [loanId], references: [id])
+  dueDate         DateTime
+  amount          Int
+  principalAmount Int          @default(0)
+  interestAmount  Int          @default(0)
+  transactionId   String?
+  transaction     Transaction? @relation(fields: [transactionId], references: [id])
+  paidAt          DateTime?
+
+  @@index([loanId, dueDate])
+  @@index([transactionId])
+}
+
+model Approval {
+  id          String              @id @default(cuid())
+  requestType ApprovalRequestType
+  makerId     String
+  maker       User                @relation("ApprovalMaker", fields: [makerId], references: [id])
+  checkerId   String?
+  checker     User?               @relation("ApprovalChecker", fields: [checkerId], references: [id])
+  targetId    String
+  beforeValue Json
+  afterValue  Json
+  reason      String
+  status      ApprovalStatus      @default(PENDING)
+  decision    String?
+  createdAt   DateTime            @default(now())
+  decidedAt   DateTime?
+
+  @@index([status, createdAt])
+}
+
+model Ticket {
+  id         String          @id @default(cuid())
+  customerId String
+  customer   Customer        @relation(fields: [customerId], references: [id])
+  subject    String
+  status     TicketStatus    @default(OPEN)
+  assigneeId String?
+  assignee   User?           @relation("TicketAssignee", fields: [assigneeId], references: [id])
+  messages   TicketMessage[]
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model TicketMessage {
+  id        String   @id @default(cuid())
+  ticketId  String
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([ticketId, createdAt])
+}
+
+model Notification {
+  id        String               @id @default(cuid())
+  userId    String
+  user      User                 @relation(fields: [userId], references: [id])
+  category  NotificationCategory @default(SERVICE)
+  message   String
+  readAt    DateTime?
+  createdAt DateTime             @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model NotificationPreference {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account     Boolean  @default(true)
+  transaction Boolean  @default(true)
+  service     Boolean  @default(true)
+  marketing   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String
+  actor     User     @relation(fields: [actorId], references: [id])
+  action    String
+  target    String
+  ipAddress String
+  createdAt DateTime @default(now())
+}
+
+model AuthThrottle {
+  key             String   @id
+  attempts        Int      @default(0)
+  windowStartedAt DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model AuthAttempt {
+  id            String   @id @default(cuid())
+  identityHash  String
+  ipHash        String?
+  outcome       String
+  lockWindowKey String?  @unique
+  createdAt     DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model ApiRateLimit {
+  key             String   @id
+  count           Int      @default(0)
+  windowStartedAt DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([updatedAt])
+}

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "if [ \"$VERCEL_ENV\" = \"production\" ]; then pnpm run prisma:migrate:deploy; fi && pnpm run prisma:generate && pnpm run build",
+  "crons": [
+    {
+      "path": "/api/cron/scheduled-payments",
+      "schedule": "0 8 * * *"
+    }
+  ]
+}

@@ -13,10 +13,11 @@ import {
 } from "@/lib/auth-throttle";
 import { prisma } from "@/lib/prisma";
 import { decryptTotpSecret, verifyTotp } from "@/lib/security/totp";
+import { SESSION_MAX_AGE_SECONDS } from "@/lib/session-timeout";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   secret: env.AUTH_SECRET,
-  session: { strategy: "jwt", maxAge: 30 * 60 },
+  session: { strategy: "jwt", maxAge: SESSION_MAX_AGE_SECONDS },
   pages: { signIn: "/login" },
   providers: [
     Credentials({

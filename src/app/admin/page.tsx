@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import type { UserRole } from "@prisma/client";
 import { auth } from "@/auth";
-import { formatPesewas } from "@/lib/money";
+import { formatMinorUnits } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 
 const branchScopedRoles: UserRole[] = ["TELLER", "CUSTOMER_SERVICE", "LOAN_OFFICER", "BRANCH_MANAGER"];
@@ -60,7 +60,7 @@ export default async function AdminDashboard() {
   const cards = [
     ["Customers", customerCount.toLocaleString()],
     ["Active accounts", accountCount.toLocaleString()],
-    ["Posted volume", formatPesewas(postedVolume._sum.amount ?? 0)],
+    ["Posted volume", formatMinorUnits(postedVolume._sum.amount ?? 0)],
     ["Pending approvals", pendingApprovals.toLocaleString()],
   ];
 

@@ -35,8 +35,15 @@ async function main() {
 
       const branch = await transaction.branch.upsert({
         where: { code: "ACC" },
-        update: {},
-        create: { name: "Main Branch", code: "ACC", location: "Accra, Ghana" },
+        update: {
+          name: "Austin Central (demo)",
+          location: "Fictional demo location, Austin, TX",
+        },
+        create: {
+          name: "Austin Central (demo)",
+          code: "ACC",
+          location: "Fictional demo location, Austin, TX",
+        },
         select: { id: true },
       });
 

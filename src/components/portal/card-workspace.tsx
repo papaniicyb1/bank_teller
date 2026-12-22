@@ -88,7 +88,7 @@ export function CardWorkspace({ accounts, cards }: { accounts: Account[]; cards:
             {card.status === "ACTIVE" && (
               <div className="mt-4 flex flex-wrap items-end gap-3">
                 <label className="text-sm font-medium">
-                  Daily limit (GHS)
+                  Daily limit (USD)
                   <input type="number" min="0" max="50000" step="0.01" value={limits[card.id] ?? (card.limitPese / 100).toFixed(2)} onChange={(event) => setLimits((current) => ({ ...current, [card.id]: event.target.value }))} className="mt-1 block w-36 rounded-md border border-slate-300 px-3 py-2" />
                 </label>
                 <button type="button" disabled={busy} onClick={() => void send(`/api/portal/cards/${card.id}`, "PATCH", { action: "SET_LIMIT", limitPese: Math.round(Number(limits[card.id] ?? card.limitPese / 100) * 100) })} className="rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold disabled:opacity-50">Save limit</button>

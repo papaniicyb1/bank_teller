@@ -2,7 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { formatPesewas, parseGhsToPesewas } from "@/lib/money";
+import { formatMinorUnits, parseUsdToMinorUnits } from "@/lib/money";
 
 type PaymentType = "ELECTRICITY" | "WATER" | "AIRTIME" | "INTERNET";
 type Account = { number: string; product: string };
@@ -12,7 +12,7 @@ type Payment = {
   accountReference: string;
   accountNumber: string;
   reference: string;
-  amountPesewas: number;
+  amountMinorUnits: number;
   status: string;
   createdAt: string;
 };
@@ -40,7 +40,7 @@ export function BillPaymentWorkspace({
   const router = useRouter();
   const [review, setReview] = useState<Draft | null>(null);
   const [message, setMessage] = useState("");
-  const [receipt, setReceipt] = useState<{ reference: string; amountPesewas: number } | null>(null);
+  const [receipt, setReceipt] = useState<{ reference: string; amountMinorUnits: number } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const idempotencyRef = useRef<{ fingerprint: string; key: string } | null>(null);
 
@@ -56,12 +56,12 @@ export function BillPaymentWorkspace({
       amount: String(form.get("amount") ?? ""),
     };
     try {
-      if (parseGhsToPesewas(draft.amount) === 0) {
+      if (parseUsdToMinorUnits(draft.amount) === 0) {
         setMessage("Payment amount must be greater than zero.");
         return;
       }
     } catch {
-      setMessage("Enter a valid GHS amount with at most two decimals.");
+      setMessage("Enter a valid USD amount with at most two decimals.");
       return;
     }
     setReview(draft);
@@ -96,11 +96,11 @@ export function BillPaymentWorkspace({
           : "The simulated payment could not be completed.");
         return;
       }
-      if (!("reference" in result) || !("amountPesewas" in result)) {
+      if (!("reference" in result) || !("amountMinorUnits" in result)) {
         setMessage("The payment response was incomplete. Check your payment history before retrying.");
         return;
       }
-      setReceipt({ reference: String(result.reference), amountPesewas: Number(result.amountPesewas) });
+      setReceipt({ reference: String(result.reference), amountMinorUnits: Number(result.amountMinorUnits) });
       idempotencyRef.current = null;
       setReview(null);
       router.refresh();
@@ -123,7 +123,7 @@ export function BillPaymentWorkspace({
               <div className="flex justify-between gap-4"><dt>Category</dt><dd className="font-semibold">{paymentLabels[review.type]}</dd></div>
               <div className="flex justify-between gap-4"><dt>Account reference</dt><dd className="font-mono">{review.accountReference}</dd></div>
               <div className="flex justify-between gap-4"><dt>Pay from</dt><dd className="font-mono">{review.sourceAccountNumber}</dd></div>
-              <div className="flex justify-between gap-4 border-t pt-2"><dt className="font-semibold">Amount</dt><dd className="font-bold">{formatPesewas(parseGhsToPesewas(review.amount))}</dd></div>
+              <div className="flex justify-between gap-4 border-t pt-2"><dt className="font-semibold">Amount</dt><dd className="font-bold">{formatMinorUnits(parseUsdToMinorUnits(review.amount))}</dd></div>
             </dl>
             <p className="text-sm text-slate-600">Enter your current authenticator code to post this simulated ledger payment. No external biller will be paid.</p>
             <form className="space-y-3" onSubmit={authorizePayment}>
@@ -157,14 +157,14 @@ export function BillPaymentWorkspace({
               <input className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2" name="accountReference" minLength={2} maxLength={64} required />
             </label>
             <label className="text-sm font-medium">
-              Amount (GHS)
+              Amount (USD)
               <input className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2" name="amount" inputMode="decimal" pattern="(?:0|[1-9][0-9]*)(?:\.[0-9]{1,2})?" maxLength={24} placeholder="0.00" required />
             </label>
             {message && <p role="alert" className="sm:col-span-2 rounded-lg bg-red-50 p-3 text-sm text-red-800">{message}</p>}
             <button className="w-fit rounded-lg bg-emerald-800 px-4 py-2 font-semibold text-white sm:col-span-2" type="submit">Review simulated payment</button>
           </form>
         )}
-        {receipt && <p role="status" className="mt-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-950">Simulated payment posted: {formatPesewas(receipt.amountPesewas)} · Reference <span className="font-mono">{receipt.reference}</span>. No biller was contacted.</p>}
+        {receipt && <p role="status" className="mt-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-950">Simulated payment posted: {formatMinorUnits(receipt.amountMinorUnits)} · Reference <span className="font-mono">{receipt.reference}</span>. No biller was contacted.</p>}
       </section>
 
       <section className="rounded-xl border border-slate-200 bg-white p-5">
@@ -179,7 +179,7 @@ export function BillPaymentWorkspace({
                   <td>{paymentLabels[payment.type]}</td>
                   <td className="font-mono text-xs">{payment.reference}</td>
                   <td className="font-mono">{payment.accountNumber}</td>
-                  <td className="text-right">{formatPesewas(payment.amountPesewas)}</td>
+                  <td className="text-right">{formatMinorUnits(payment.amountMinorUnits)}</td>
                   <td>{payment.status.toLowerCase()}</td>
                 </tr>
               ))}</tbody>

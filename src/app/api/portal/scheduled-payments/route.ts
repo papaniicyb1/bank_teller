@@ -2,7 +2,7 @@ import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { clearLoginFailures, getClientIp, isLoginThrottled, recordLoginFailure } from "@/lib/auth-throttle";
-import { parseGhsToPesewas } from "@/lib/money";
+import { parseUsdToMinorUnits } from "@/lib/money";
 import { scheduledPaymentSchema } from "@/lib/scheduled-payment-validation";
 import { prisma } from "@/lib/prisma";
 import { decryptTotpSecret, verifyTotp } from "@/lib/security/totp";
@@ -62,12 +62,12 @@ export async function POST(request: Request) {
   const parsed = scheduledPaymentSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Check the scheduled payment details and try again." }, { status: 400 });
 
-  let amountPesewas: number;
+  let amountMinorUnits: number;
   try {
-    amountPesewas = parseGhsToPesewas(parsed.data.amount);
-    if (amountPesewas === 0) return NextResponse.json({ error: "Payment amount must be greater than zero." }, { status: 400 });
+    amountMinorUnits = parseUsdToMinorUnits(parsed.data.amount);
+    if (amountMinorUnits === 0) return NextResponse.json({ error: "Payment amount must be greater than zero." }, { status: 400 });
   } catch {
-    return NextResponse.json({ error: "Enter a valid GHS amount with at most two decimals." }, { status: 400 });
+    return NextResponse.json({ error: "Enter a valid USD amount with at most two decimals." }, { status: 400 });
   }
 
   const firstRunAt = new Date(`${parsed.data.firstRunDate}T00:00:00.000Z`);
@@ -108,7 +108,7 @@ export async function POST(request: Request) {
           accountId: account.id,
           type: parsed.data.type,
           accountReference: parsed.data.accountReference,
-          amount: amountPesewas,
+          amount: amountMinorUnits,
           frequency: parsed.data.frequency,
           dayOfMonth: firstRunAt.getUTCDate(),
           remainingRuns: parsed.data.frequency === "MONTHLY" ? 12 : 1,

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { clearLoginFailures, getClientIp, isLoginThrottled, recordLoginFailure } from "@/lib/auth-throttle";
-import { parseGhsToPesewas } from "@/lib/money";
+import { parseUsdToMinorUnits } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import { decryptTotpSecret, verifyTotp } from "@/lib/security/totp";
 import { fundSavingsGoalSchema } from "@/lib/savings-goal-validation";
@@ -33,12 +33,12 @@ export async function POST(
   const parsed = fundSavingsGoalSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Check the goal funding details and try again." }, { status: 400 });
 
-  let amountPesewas: number;
+  let amountMinorUnits: number;
   try {
-    amountPesewas = parseGhsToPesewas(parsed.data.amount);
-    if (amountPesewas === 0) return NextResponse.json({ error: "Funding amount must be greater than zero." }, { status: 400 });
+    amountMinorUnits = parseUsdToMinorUnits(parsed.data.amount);
+    if (amountMinorUnits === 0) return NextResponse.json({ error: "Funding amount must be greater than zero." }, { status: 400 });
   } catch {
-    return NextResponse.json({ error: "Enter a valid GHS amount with at most two decimals." }, { status: 400 });
+    return NextResponse.json({ error: "Enter a valid USD amount with at most two decimals." }, { status: 400 });
   }
 
   const clientIp = getClientIp(request);
@@ -56,7 +56,7 @@ export async function POST(
     select: { id: true, currentAmount: true, targetAmount: true },
   });
   if (!goal) return NextResponse.json({ error: "The savings goal could not be found." }, { status: 404 });
-  if (goal.currentAmount + amountPesewas > goal.targetAmount) {
+  if (goal.currentAmount + amountMinorUnits > goal.targetAmount) {
     return NextResponse.json({ error: "This funding would exceed the goal target." }, { status: 409 });
   }
 
@@ -65,14 +65,14 @@ export async function POST(
       accountNumber: parsed.data.accountNumber,
       customerId: user.customer.id,
       goalId: goal.id,
-      amountPesewas,
+      amountMinorUnits,
       initiatedBy: session.user.id,
       idempotencyKey: parsed.data.requestKey,
     });
     await clearLoginFailures(user.email, clientIp);
     return NextResponse.json({
       reference: transaction.reference,
-      amountPesewas: transaction.amount,
+      amountMinorUnits: transaction.amount,
       status: transaction.status,
     });
   } catch (error) {

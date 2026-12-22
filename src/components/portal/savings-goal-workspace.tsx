@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
-import { formatPesewas, parseGhsToPesewas } from "@/lib/money";
+import { formatMinorUnits, parseUsdToMinorUnits } from "@/lib/money";
 
 type Goal = {
   id: string;
@@ -34,7 +34,7 @@ export function SavingsGoalWorkspace({
     const form = new FormData(event.currentTarget);
     try {
       const targetAmount = String(form.get("targetAmount") ?? "");
-      parseGhsToPesewas(targetAmount);
+      parseUsdToMinorUnits(targetAmount);
       const response = await fetch("/api/portal/goals", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -104,7 +104,7 @@ export function SavingsGoalWorkspace({
             <input name="name" minLength={2} maxLength={80} required className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2" />
           </label>
           <label className="text-sm font-medium">
-            Target (GHS)
+            Target (USD)
             <input name="targetAmount" inputMode="decimal" pattern="(?:0|[1-9][0-9]*)(?:\.[0-9]{1,2})?" required className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2" />
           </label>
           <button type="submit" disabled={busy} className="self-end rounded-lg bg-emerald-800 px-4 py-2 font-semibold text-white disabled:opacity-60">
@@ -123,7 +123,7 @@ export function SavingsGoalWorkspace({
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="text-lg font-semibold">{goal.name}</h2>
-                  <p className="mt-1 text-sm text-slate-600">{formatPesewas(goal.currentAmount)} of {formatPesewas(goal.targetAmount)}</p>
+                  <p className="mt-1 text-sm text-slate-600">{formatMinorUnits(goal.currentAmount)} of {formatMinorUnits(goal.targetAmount)}</p>
                 </div>
                 <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">{progress}%</span>
               </div>
@@ -139,7 +139,7 @@ export function SavingsGoalWorkspace({
                     </select>
                   </label>
                   <label className="text-sm font-medium">
-                    Amount (GHS)
+                    Amount (USD)
                     <input name="amount" inputMode="decimal" pattern="(?:0|[1-9][0-9]*)(?:\.[0-9]{1,2})?" required className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2" />
                   </label>
                   <label className="text-sm font-medium sm:col-span-2">

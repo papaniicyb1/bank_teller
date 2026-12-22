@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import { formatPesewas } from "@/lib/money";
+import { formatMinorUnits } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 
 export default async function CustomerAccountDetailPage({
@@ -41,7 +41,7 @@ export default async function CustomerAccountDetailPage({
       <p className="mt-2 font-mono text-sm text-slate-600">{account.number}</p>
       <div className="mt-6 rounded-xl bg-emerald-900 p-6 text-white">
         <p className="text-sm text-emerald-100">Available simulated balance</p>
-        <p className="mt-2 text-3xl font-bold">{formatPesewas(account.balance)}</p>
+        <p className="mt-2 text-3xl font-bold">{formatMinorUnits(account.balance)}</p>
       </div>
 
       <h2 className="mt-8 text-xl font-bold">Recent activity</h2>
@@ -66,7 +66,7 @@ export default async function CustomerAccountDetailPage({
                     <td className="px-4 py-3">{transaction.createdAt.toLocaleDateString()}</td>
                     <td className="px-4 py-3">{transaction.type.toLowerCase().replaceAll("_", " ")}</td>
                     <td className="px-4 py-3 font-mono text-xs">{transaction.reference}</td>
-                    <td className="px-4 py-3 text-right font-semibold">{direction} {formatPesewas(transaction.amount)}</td>
+                    <td className="px-4 py-3 text-right font-semibold">{direction} {formatMinorUnits(transaction.amount)}</td>
                     <td className="px-4 py-3">{transaction.status.toLowerCase()}</td>
                   </tr>
                 );

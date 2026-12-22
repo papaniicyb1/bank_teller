@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import type { UserRole } from "@prisma/client";
 import { auth } from "@/auth";
-import { formatPesewas } from "@/lib/money";
+import { formatMinorUnits } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 
 const allowedRoles: UserRole[] = ["BRANCH_MANAGER", "COMPLIANCE_OFFICER", "SUPER_ADMIN"];
@@ -68,7 +68,7 @@ export default async function AdminTransactionsPage() {
                     <td className="px-4 py-3">{transaction.type.toLowerCase().replaceAll("_", " ")}</td>
                     <td className="px-4 py-3 font-mono">{account?.number ?? "—"}</td>
                     <td className="px-4 py-3 font-mono text-xs">{transaction.reference}</td>
-                    <td className="px-4 py-3 text-right font-semibold">{formatPesewas(transaction.amount)}</td>
+                    <td className="px-4 py-3 text-right font-semibold">{formatMinorUnits(transaction.amount)}</td>
                     <td className="px-4 py-3">{transaction.status.toLowerCase()}</td>
                   </tr>
                 );

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
-import { formatPesewas, parseGhsToPesewas } from "@/lib/money";
+import { formatMinorUnits, parseUsdToMinorUnits } from "@/lib/money";
 
 type PaymentType = "ELECTRICITY" | "WATER" | "AIRTIME" | "INTERNET";
 type Frequency = "ONCE" | "MONTHLY";
@@ -73,12 +73,12 @@ export function ScheduledPaymentWorkspace({
       firstRunDate: String(form.get("firstRunDate") ?? ""),
     };
     try {
-      if (parseGhsToPesewas(draft.amount) === 0) {
+      if (parseUsdToMinorUnits(draft.amount) === 0) {
         setNotice("Payment amount must be greater than zero.");
         return;
       }
     } catch {
-      setNotice("Enter a valid GHS amount with at most two decimals.");
+      setNotice("Enter a valid USD amount with at most two decimals.");
       return;
     }
     setReview(draft);
@@ -171,7 +171,7 @@ export function ScheduledPaymentWorkspace({
               <div className="flex justify-between gap-4"><dt>From account</dt><dd className="font-mono">{review.accountNumber}</dd></div>
               <div className="flex justify-between gap-4"><dt>First payment date</dt><dd>{review.firstRunDate}</dd></div>
               <div className="flex justify-between gap-4"><dt>Frequency</dt><dd>{review.frequency === "MONTHLY" ? "Monthly, up to 12 payments" : "Once"}</dd></div>
-              <div className="flex justify-between gap-4 border-t pt-2"><dt className="font-semibold">Each payment</dt><dd className="font-bold">{formatPesewas(parseGhsToPesewas(review.amount))}</dd></div>
+              <div className="flex justify-between gap-4 border-t pt-2"><dt className="font-semibold">Each payment</dt><dd className="font-bold">{formatMinorUnits(parseUsdToMinorUnits(review.amount))}</dd></div>
             </dl>
             <p className="text-sm leading-6 text-slate-600">
               OTP confirmation authorizes this future simulated instruction. Each occurrence only posts
@@ -203,7 +203,7 @@ export function ScheduledPaymentWorkspace({
             <label className="text-sm font-medium">Customer / meter reference
               <input name="accountReference" minLength={2} maxLength={64} className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2" required />
             </label>
-            <label className="text-sm font-medium">Amount per payment (GHS)
+            <label className="text-sm font-medium">Amount per payment (USD)
               <input name="amount" inputMode="decimal" pattern="(?:0|[1-9][0-9]*)(?:\.[0-9]{1,2})?" maxLength={24} className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="0.00" required />
             </label>
             <label className="text-sm font-medium">Frequency
@@ -226,7 +226,7 @@ export function ScheduledPaymentWorkspace({
           {schedules.map((schedule) => (
             <article key={schedule.id} className="rounded-lg border border-slate-200 p-4">
               <div className="flex flex-wrap justify-between gap-2">
-                <h3 className="font-semibold">{categories[schedule.type]} · {formatPesewas(schedule.amount)} {schedule.frequency === "MONTHLY" ? "/ month" : "once"}</h3>
+                <h3 className="font-semibold">{categories[schedule.type]} · {formatMinorUnits(schedule.amount)} {schedule.frequency === "MONTHLY" ? "/ month" : "once"}</h3>
                 <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold">{schedule.status.toLowerCase()}</span>
               </div>
               <p className="mt-2 text-sm text-slate-600">Account {schedule.accountNumber} · payee reference <span className="font-mono">{schedule.accountReference}</span></p>

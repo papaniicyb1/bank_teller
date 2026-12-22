@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getClientIp, isLoginThrottled, recordLoginFailure, clearLoginFailures } from "@/lib/auth-throttle";
 import { billPaymentSchema } from "@/lib/bill-payment-validation";
-import { parseGhsToPesewas } from "@/lib/money";
+import { parseUsdToMinorUnits } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import { decryptTotpSecret, verifyTotp } from "@/lib/security/totp";
 import { LedgerOperationError, postBillPayment } from "@/server/services/ledger";
@@ -31,7 +31,7 @@ export async function GET() {
     accountReference: payment.accountReference,
     accountNumber: payment.account.number,
     reference: payment.transaction.reference,
-    amountPesewas: payment.transaction.amount,
+    amountMinorUnits: payment.transaction.amount,
     status: payment.transaction.status,
     createdAt: payment.createdAt.toISOString(),
   })));
@@ -49,14 +49,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Check the bill payment details and try again." }, { status: 400 });
   }
 
-  let amountPesewas: number;
+  let amountMinorUnits: number;
   try {
-    amountPesewas = parseGhsToPesewas(parsed.data.amount);
-    if (amountPesewas === 0) {
+    amountMinorUnits = parseUsdToMinorUnits(parsed.data.amount);
+    if (amountMinorUnits === 0) {
       return NextResponse.json({ error: "Payment amount must be greater than zero." }, { status: 400 });
     }
   } catch {
-    return NextResponse.json({ error: "Enter a valid GHS amount with at most two decimals." }, { status: 400 });
+    return NextResponse.json({ error: "Enter a valid USD amount with at most two decimals." }, { status: 400 });
   }
 
   const user = await prisma.user.findUnique({
@@ -92,7 +92,7 @@ export async function POST(request: Request) {
   try {
     const transaction = await postBillPayment({
       accountNumber: parsed.data.sourceAccountNumber,
-      amountPesewas,
+      amountMinorUnits,
       initiatedBy: session.user.id,
       idempotencyKey: parsed.data.idempotencyKey,
       customerId: user.customer.id,
@@ -102,7 +102,7 @@ export async function POST(request: Request) {
     await clearLoginFailures(user.email, clientIp);
     return NextResponse.json({
       reference: transaction.reference,
-      amountPesewas: transaction.amount,
+      amountMinorUnits: transaction.amount,
       status: transaction.status,
     });
   } catch (error) {

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { auth } from "@/auth";
-import { formatPesewas } from "@/lib/money";
+import { formatMinorUnits } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 
 export default function PortalDashboard() {
@@ -23,7 +23,7 @@ async function PortalDashboardContent() {
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <article className="rounded-xl border border-slate-200 bg-white p-5">
           <p className="text-sm text-slate-500">Total balance</p>
-          <p className="mt-2 text-2xl font-bold">{formatPesewas(totalBalance)}</p>
+          <p className="mt-2 text-2xl font-bold">{formatMinorUnits(totalBalance)}</p>
         </article>
         <article className="rounded-xl border border-slate-200 bg-white p-5">
           <p className="text-sm text-slate-500">Accounts</p>
@@ -43,7 +43,7 @@ async function PortalDashboardContent() {
           <article key={account.id} className="rounded-xl border border-slate-200 bg-white p-5">
             <p className="text-sm text-slate-500">{account.product.name} · {account.status.toLowerCase()}</p>
             <p className="mt-2 font-mono text-sm">{account.number}</p>
-            <p className="mt-3 text-xl font-bold">{formatPesewas(account.balance)}</p>
+            <p className="mt-3 text-xl font-bold">{formatMinorUnits(account.balance)}</p>
           </article>
         ))}
         {!customer?.accounts.length && (

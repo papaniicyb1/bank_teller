@@ -49,7 +49,7 @@ export default async function CustomerPaymentsPage() {
           accountReference: payment.accountReference,
           accountNumber: payment.account.number,
           reference: payment.transaction.reference,
-          amountPesewas: payment.transaction.amount,
+          amountMinorUnits: payment.transaction.amount,
           status: payment.transaction.status,
           createdAt: payment.createdAt.toISOString(),
         }))}

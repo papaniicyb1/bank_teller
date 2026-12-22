@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import type { UserRole } from "@prisma/client";
 import { auth } from "@/auth";
-import { formatPesewas } from "@/lib/money";
+import { formatMinorUnits } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 
 const allowedRoles: UserRole[] = ["BRANCH_MANAGER", "SUPER_ADMIN"];
@@ -44,7 +44,7 @@ export default async function AdminReportsPage() {
           ["All transactions", total.toLocaleString()],
           ["Posted", posted.toLocaleString()],
           ["Failed", failed.toLocaleString()],
-          ["Recorded amount", formatPesewas(aggregate._sum.amount ?? 0)],
+          ["Recorded amount", formatMinorUnits(aggregate._sum.amount ?? 0)],
         ].map(([label, value]) => (
           <article key={label} className="rounded-xl border border-zinc-200 bg-white p-5">
             <p className="text-sm text-zinc-500">{label}</p>

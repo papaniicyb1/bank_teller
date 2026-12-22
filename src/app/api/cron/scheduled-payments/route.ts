@@ -53,7 +53,7 @@ async function processScheduledPayments(request: Request) {
     try {
       await postBillPayment({
         accountNumber: schedule.account.number,
-        amountPesewas: schedule.amount,
+        amountMinorUnits: schedule.amount,
         initiatedBy: schedule.customer.userId,
         idempotencyKey: scheduledPaymentIdempotencyKey(schedule.id, schedule.nextRunAt),
         customerId: schedule.customerId,

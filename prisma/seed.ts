@@ -17,8 +17,15 @@ async function main() {
 
   const branch = await prisma.branch.upsert({
     where: { code: "ACC" },
-    update: {},
-    create: { name: "Accra Central", code: "ACC", location: "Accra, Ghana" },
+    update: {
+      name: "Austin Central (demo)",
+      location: "Fictional demo location, Austin, TX",
+    },
+    create: {
+      name: "Austin Central (demo)",
+      code: "ACC",
+      location: "Fictional demo location, Austin, TX",
+    },
   });
 
   const savings = await prisma.accountProduct.upsert({
@@ -36,18 +43,21 @@ async function main() {
 
   const user = await prisma.user.upsert({
     where: { email: "ama.customer@example.com" },
-    update: {},
+    update: {
+      phone: "+12025550100",
+      customer: { update: { address: "Fictional Demo Address, Austin, TX" } },
+    },
     create: {
       email: "ama.customer@example.com",
-      phone: "+233500000001",
+      phone: "+12025550100",
       passwordHash: "FAKE_DEMO_PASSWORD_HASH",
       role: UserRole.CUSTOMER,
       status: UserStatus.ACTIVE,
       customer: {
         create: {
-          fullName: "Ama Mensah",
+          fullName: "Jordan Taylor",
           dateOfBirth: new Date("1992-06-15"),
-          address: "Demo Address, Accra",
+          address: "Fictional Demo Address, Austin, TX",
           kycStatus: KycStatus.VERIFIED,
           accounts: {
             create: {
@@ -119,7 +129,7 @@ async function main() {
     });
   });
 
-  console.log(`Seeded fake demo customer: ${user.email}`);
+  console.log(`Seeded fictional demo customer: ${user.email}`);
 }
 
 main()

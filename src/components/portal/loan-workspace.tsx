@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { formatPesewas } from "@/lib/money";
+import { formatMinorUnits } from "@/lib/money";
 
 type Account = { id: string; number: string; product: { name: string } };
 type Loan = {
@@ -97,7 +97,7 @@ export function LoanWorkspace({ accounts, loans }: { accounts: Account[]; loans:
                 {accounts.map((account) => <option key={account.id} value={account.id}>{account.product.name} · {account.number}</option>)}
               </select>
             </label>
-            <label className="text-sm font-medium">Amount (GHS)
+            <label className="text-sm font-medium">Amount (USD)
               <input required inputMode="decimal" min="100" max="100000" step="0.01" type="number" value={amount} onChange={(event) => setAmount(event.target.value)} className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2" />
             </label>
             <label className="text-sm font-medium">Term
@@ -115,7 +115,7 @@ export function LoanWorkspace({ accounts, loans }: { accounts: Account[]; loans:
         {loans.map((loan) => (
           <article key={loan.id} className="rounded-xl border border-slate-200 bg-white p-5">
             <div className="flex flex-wrap justify-between gap-2">
-              <h3 className="font-semibold">{formatPesewas(loan.amount)} · {loan.term} months</h3>
+              <h3 className="font-semibold">{formatMinorUnits(loan.amount)} · {loan.term} months</h3>
               <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold">{loan.status.toLowerCase()}</span>
             </div>
             <p className="mt-2 text-sm text-slate-600">Account {loan.account.number} · illustrative rate {loan.rate / 100}% p.a.</p>
@@ -127,8 +127,8 @@ export function LoanWorkspace({ accounts, loans }: { accounts: Account[]; loans:
                 <ul className="mt-3 divide-y divide-slate-100 text-sm">
                   {loan.repayments.map((repayment) => (
                     <li key={repayment.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                      <span>{new Date(repayment.dueDate).toLocaleDateString()} {repayment.paidAt ? "· paid" : "· unpaid"} · principal {formatPesewas(repayment.principalAmount)} · interest {formatPesewas(repayment.interestAmount)}</span>
-                      <span className="font-semibold">{formatPesewas(repayment.amount)}</span>
+                      <span>{new Date(repayment.dueDate).toLocaleDateString()} {repayment.paidAt ? "· paid" : "· unpaid"} · principal {formatMinorUnits(repayment.principalAmount)} · interest {formatMinorUnits(repayment.interestAmount)}</span>
+                      <span className="font-semibold">{formatMinorUnits(repayment.amount)}</span>
                       {!repayment.paidAt && loan.status === "ACTIVE" && loan.repayments.find((item) => !item.paidAt)?.id === repayment.id && (
                         repayingId === repayment.id ? (
                           <form className="flex flex-wrap items-end gap-2" onSubmit={(event) => void repay(event, loan.id, repayment.id)}>

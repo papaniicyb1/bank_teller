@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { formatPesewas } from "@/lib/money";
+import { formatMinorUnits } from "@/lib/money";
 
 type Loan = {
   id: string;
@@ -50,7 +50,7 @@ export function LoanQueue({ loans, role }: { loans: Loan[]; role: string }) {
       {loans.map((loan) => (
         <article key={loan.id} className="rounded-xl border border-zinc-200 bg-white p-5">
           <div className="flex flex-wrap justify-between gap-2">
-            <h2 className="font-semibold">{formatPesewas(loan.amount)} for {loan.term} months · {loan.status.toLowerCase()}</h2>
+            <h2 className="font-semibold">{formatMinorUnits(loan.amount)} for {loan.term} months · {loan.status.toLowerCase()}</h2>
             <span className="text-sm text-zinc-500">{loan.branch.name}</span>
           </div>
           <p className="mt-2 text-sm text-zinc-600">{loan.customer.fullName} · {loan.customer.user.email} · {loan.customer.kycStatus}</p>

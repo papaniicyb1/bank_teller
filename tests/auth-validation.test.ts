@@ -6,7 +6,7 @@ const validRegistration = {
   email: "DEMO@example.com",
   phone: "+233200000000",
   dateOfBirth: "1990-01-01",
-  address: "Demo Street, Accra",
+  address: "Fictional Demo Street, Austin, TX",
   password: "A-strong-demo-password-1",
 };
 

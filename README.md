@@ -1,8 +1,10 @@
-# Ghana Digital Bank demo
+# PM Finance student simulation
 
-A simulated banking application built from the [ground plan](docs/groundplan.md).
-This is a software demonstration, not a financial institution. Do not enter real
-banking credentials, personal information, or identity documents.
+A fictional US-style financial services application built from the
+[build plan](docs/BUILD_PLAN.md). PM Finance is a student project, not a real
+financial institution; all USD balances, people, locations, rates, and
+workflows are simulated. Do not enter real credentials, personal information,
+or identity documents.
 
 ## Requirements
 
@@ -46,6 +48,7 @@ unavailable, use the `npx` commands below.
    ```bash
    npx --yes pnpm@10.28.2 run lint
    npx --yes pnpm@10.28.2 test
+   npx --yes pnpm@10.28.2 run compliance:check
    npx --yes pnpm@10.28.2 run build
    npx --yes pnpm@10.28.2 run dev
    ```
@@ -117,8 +120,11 @@ production-readiness or compliance certification.
 
 ## Progress and limitations
 
-- **Foundation and public site:** PostgreSQL schema, migrations, fictional seed,
-  public pages, calculators, and registration/application entry points.
+- **Foundation and public site:** US-style, USD-only student simulation under
+  the PM Finance brand; PostgreSQL schema, migrations, fictional seed,
+  public pages, calculators, and registration/application entry points. This
+  localization slice does not complete Workstreams A or B; several A security
+  controls and the full B design/system work remain outstanding.
 - **Authentication and access control:** customer/staff authentication,
   authenticator OTP, server-side role checks, OTP-confirmed password reset,
   session invalidation, email/IP login throttling, pseudonymized failed/locked
@@ -126,9 +132,12 @@ production-readiness or compliance certification.
   Customer reset requires the enrolled authenticator; customer recovery codes,
   device history, idle-time warnings, and email/SMS reset delivery are not
   available. Local super-admin authenticator recovery is documented above.
-- **Accounts and ledger:** integer-pesewa balances and balanced, idempotent
+- **Accounts and ledger:** integer-minor-unit USD balances and balanced, idempotent
   ledger movements for teller operations, same-bank transfers, simulated
   payments, and loan servicing.
+- **Loan estimate:** one configured illustrative flat rate is shared by the
+  public calculator and application workflow; estimates show interest, total
+  repayment, and fees, and explicitly state that APR is not calculated.
 - **Customer portal:** applications and tracking, transaction history,
   beneficiary management for internal demo accounts, statement date ranges,
   CSV export and browser print-to-PDF, scheduled bill instructions, cards,
@@ -141,7 +150,10 @@ production-readiness or compliance certification.
   login throttling and pseudonymized failure audits, authenticated Vercel Cron
   processing, and health / database-readiness routes.
 
-All balances, payments, loans, cards, and biller references are simulated.
+The USD migration adds currency codes to accounts, transactions, and ledger
+entries and relabels existing fictional GHS ledger accounts as USD without
+changing their numeric balances; it does not perform foreign-exchange
+conversion. All balances, payments, loans, cards, and biller references are simulated.
 External email/SMS delivery, real biller settlement, regulatory work, an
 independent security review, production monitoring/alerting, verified backups
 and restore exercises are not provided. Do not treat this application as a

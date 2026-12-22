@@ -2,7 +2,7 @@ import { AccountType, Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/auth";
-import { parseGhsToPesewas } from "@/lib/money";
+import { parseUsdToMinorUnits } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 
 const productSchema = z.object({
@@ -49,11 +49,11 @@ export async function POST(request: Request) {
   let minimumBalance: number;
   let interestRate: number;
   try {
-    fees = parseGhsToPesewas(parsed.data.fees);
-    minimumBalance = parseGhsToPesewas(parsed.data.minimumBalance);
+    fees = parseUsdToMinorUnits(parsed.data.fees);
+    minimumBalance = parseUsdToMinorUnits(parsed.data.minimumBalance);
     interestRate = rateBasisPoints(parsed.data.interestRatePercent);
   } catch {
-    return NextResponse.json({ error: "Use valid GHS amounts and an annual rate with at most two decimals." }, { status: 400 });
+    return NextResponse.json({ error: "Use valid USD amounts and an annual rate with at most two decimals." }, { status: 400 });
   }
 
   try {

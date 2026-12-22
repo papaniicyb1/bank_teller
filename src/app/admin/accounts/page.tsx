@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { UserRole } from "@prisma/client";
 import { auth } from "@/auth";
-import { formatPesewas } from "@/lib/money";
+import { formatMinorUnits } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 
 const allowedRoles: UserRole[] = ["CUSTOMER_SERVICE", "BRANCH_MANAGER", "SUPER_ADMIN"];
@@ -64,7 +64,7 @@ export default async function AdminAccountsPage() {
                   </td>
                   <td className="px-4 py-3">{account.branch.name}</td>
                   <td className="px-4 py-3">{account.status.toLowerCase()}</td>
-                  <td className="px-4 py-3 text-right font-semibold">{formatPesewas(account.balance)}</td>
+                  <td className="px-4 py-3 text-right font-semibold">{formatMinorUnits(account.balance)}</td>
                 </tr>
               ))}
             </tbody>

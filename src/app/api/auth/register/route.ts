@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { hash } from "bcryptjs";
 import { NextResponse } from "next/server";
+import { siteConfig } from "@/config/site";
 import { registrationSchema } from "@/lib/auth-validation";
 import { prisma } from "@/lib/prisma";
 import { encryptTotpSecret, createTotpSecret } from "@/lib/security/totp";
@@ -40,8 +41,8 @@ export async function POST(request: Request) {
       },
     });
 
-    const issuer = encodeURIComponent("Ghana Digital Bank Demo");
-    const label = encodeURIComponent(`Ghana Digital Bank Demo:${input.email}`);
+    const issuer = encodeURIComponent(`${siteConfig.brand} Demo`);
+    const label = encodeURIComponent(`${siteConfig.brand} Demo:${input.email}`);
     const provisioningUri = `otpauth://totp/${label}?secret=${otpSecret}&issuer=${issuer}&digits=6&period=30`;
     return NextResponse.json({ secret: otpSecret, provisioningUri }, { status: 201 });
   } catch (error) {

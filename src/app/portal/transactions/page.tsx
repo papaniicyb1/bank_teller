@@ -1,5 +1,5 @@
 import { auth } from "@/auth";
-import { formatPesewas } from "@/lib/money";
+import { formatMinorUnits } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 
 export default async function CustomerTransactionsPage() {
@@ -45,7 +45,7 @@ export default async function CustomerTransactionsPage() {
                     <td className="px-4 py-3">{transaction.type.toLowerCase().replaceAll("_", " ")}</td>
                     <td className="px-4 py-3 font-mono">{entry?.ledgerAccount.account?.number ?? "—"}</td>
                     <td className="px-4 py-3 font-mono text-xs">{transaction.reference}</td>
-                    <td className="px-4 py-3 text-right font-semibold">{direction} {formatPesewas(transaction.amount)}</td>
+                    <td className="px-4 py-3 text-right font-semibold">{direction} {formatMinorUnits(transaction.amount)}</td>
                     <td className="px-4 py-3">{transaction.status.toLowerCase()}</td>
                   </tr>
                 );

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { demoLoanConfig } from "@/config/products";
 import { CurrencyConverter, LoanCalculator } from "@/components/public/calculators";
 import { SiteShell } from "@/components/public/site-shell";
+import { siteConfig } from "@/config/site";
 
 type ContentPage = {
   title: string;
@@ -15,11 +17,11 @@ const content: Record<string, ContentPage> = {
   about: {
     eyebrow: "About us",
     title: "A clearer way to explore digital banking",
-    intro: "Ghana Digital Bank is a fictional product concept created to demonstrate an accessible, modern banking experience.",
+    intro: `${siteConfig.brand} is a fictional student project demonstrating an accessible, US-style financial app.`,
     sections: [
       { title: "Our purpose", body: "Make everyday banking journeys easier to understand, from choosing an account to reviewing a transaction." },
       { title: "Our principles", body: "Clarity, privacy, inclusion and responsible handling of customer information shape this demo." },
-      { title: "A demonstration", body: "This application is not a licensed financial institution. All products, rates, people and balances shown are illustrative." },
+      { title: "A demonstration", body: "This application is not a financial institution. All products, rates, people and balances shown are fictional and illustrative." },
     ],
   },
   personal: {
@@ -46,10 +48,10 @@ const content: Record<string, ContentPage> = {
   loans: {
     eyebrow: "Loans",
     title: "Explore a simulated loan application",
-    intro: "Use the calculator and, after signing in with a verified demo profile, submit a loan request for staff review. Nothing is disbursed.",
+    intro: "Use the calculator and, after signing in with a verified demo profile, submit a simulated loan request for staff review. Nothing is disbursed.",
     sections: [
       { title: "Review stages", body: "A demo loan officer recommends or rejects applications; a separate branch manager makes the final decision." },
-      { title: "Illustrative schedule only", body: "Approval creates a flat-rate estimate at 12% annually. This demo does not disburse funds, collect repayments or provide a credit decision." },
+      { title: "Illustrative schedule only", body: `Approval creates a flat-rate estimate at ${(demoLoanConfig.annualFlatRateBasisPoints / 100).toFixed(2)}% annually. This demo does not disburse funds, collect repayments or provide a credit decision.` },
       { title: "Documents", body: "A real lender may request proof of identity, income and other records. Never submit sensitive documents to this demo." },
     ],
   },
@@ -75,7 +77,7 @@ const content: Record<string, ContentPage> = {
   rates: {
     eyebrow: "Rates and fees",
     title: "Understand example rates before you explore",
-    intro: "The following calculator uses an editable example rate. It is not a live exchange rate or a quote.",
+    intro: "This student demo supports US dollars (USD) only. It does not provide live exchange rates or quotes.",
     sections: [
       { title: "Illustrative account fees", body: "No fee schedule is in force. Any fees shown in this software prototype are placeholders." },
       { title: "Rates change", body: "Real interest and exchange rates are set by financial providers and can change. Confirm details directly with a licensed provider." },
@@ -84,11 +86,11 @@ const content: Record<string, ContentPage> = {
   branches: {
     eyebrow: "Branches",
     title: "Find a service point",
-    intro: "The locations below are fictional placeholders for interface testing and are not operating bank branches.",
+    intro: "These fictional city-based examples are for interface testing only. There are no operating branches or in-person services.",
     sections: [
-      { title: "Accra Central · Demo location", body: "Opening hours: Monday to Friday, 9:00–17:00 (example only). No in-person service is available." },
-      { title: "Kumasi · Demo location", body: "Opening hours: Monday to Friday, 9:00–17:00 (example only). No in-person service is available." },
-      { title: "Takoradi · Demo location", body: "Opening hours: Monday to Friday, 9:00–17:00 (example only). No in-person service is available." },
+      { title: "Austin, Texas · Demo location", body: "Fictional service-point preview. No address, opening hours, or in-person service is available." },
+      { title: "Columbus, Ohio · Demo location", body: "Fictional service-point preview. No address, opening hours, or in-person service is available." },
+      { title: "Raleigh, North Carolina · Demo location", body: "Fictional service-point preview. No address, opening hours, or in-person service is available." },
     ],
   },
   news: {

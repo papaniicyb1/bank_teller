@@ -38,9 +38,9 @@ export async function GET(request: Request) {
       "Account number",
       "Reference",
       "Type",
-      "Debit (GHS)",
-      "Credit (GHS)",
-      "Balance (GHS)",
+      "Debit (USD)",
+      "Credit (USD)",
+      "Balance (USD)",
     ];
     const rows = statement.rows.map((row) => [
       row.postedAt?.toISOString() ?? "",

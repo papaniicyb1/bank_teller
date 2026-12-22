@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { auth } from "@/auth";
+import { siteConfig } from "@/config/site";
 import { getClientIp, clearLoginFailures, isLoginThrottled, recordLoginFailure } from "@/lib/auth-throttle";
 import { beneficiarySchema } from "@/lib/beneficiary-validation";
 import { prisma } from "@/lib/prisma";
 import { decryptTotpSecret, verifyTotp } from "@/lib/security/totp";
 
-const demoBankName = "Ghana Digital Bank (demo)";
+const demoBankName = `${siteConfig.brand} (demo)`;
 
 export async function GET() {
   const session = await auth();

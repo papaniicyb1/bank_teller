@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import type { UserRole } from "@prisma/client";
 import { auth } from "@/auth";
-import { formatPesewas } from "@/lib/money";
+import { formatMinorUnits } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 
 const allowedRoles: UserRole[] = ["TELLER", "CUSTOMER_SERVICE", "SUPER_ADMIN"];
@@ -61,7 +61,7 @@ export default async function AdminCustomerProfilePage({
             <p className="font-semibold">{account.product.name}</p>
             <p className="mt-1 font-mono text-sm text-zinc-600">{account.number}</p>
             <p className="mt-2 text-sm text-zinc-600">{account.branch.name} · {account.status.toLowerCase()}</p>
-            <p className="mt-3 text-lg font-bold">{formatPesewas(account.balance)}</p>
+            <p className="mt-3 text-lg font-bold">{formatMinorUnits(account.balance)}</p>
           </article>
         ))}
         {customer.accounts.length === 0 && <p className="text-sm text-zinc-600">No linked demo accounts.</p>}

@@ -1,8 +1,13 @@
-# Digital Banking System Ground Plan
+# PM Finance Student Simulation Ground Plan
 
 Dec 3, 2026 · @Andrews
 
-Build one Next.js application with three separated areas (public website, customer portal, bank admin) on one PostgreSQL database. Use simulated money only: running a real bank needs a licence, which in Ghana comes from the Bank of Ghana. Amounts are assumed to be in GHS.
+This ground plan is a historical foundation document. The current product scope is
+the fictional US-style, USD-only student simulation in
+[BUILD_PLAN.md](./BUILD_PLAN.md). PM Finance is not a financial institution and
+does not provide real financial services.
+
+Build one Next.js application with three separated areas (public website, customer portal, and staff admin) on one PostgreSQL database. Use fictional customers and simulated USD amounts only.
 
 ## Tech stack
 
@@ -76,7 +81,7 @@ bank-system/
 
 ## Money and security rules
 
-- Store money as integer pesewas, never as floating-point numbers.
+- Store money as integer cents, never as floating-point numbers.
 - Every transaction writes balanced debit and credit ledger entries inside one database transaction.
 - Never edit or delete a posted transaction. Correct it with a reversal.
 - Use an idempotency key so a double click cannot send money twice.
@@ -195,7 +200,7 @@ Commit to GitHub after each working feature, using one branch per phase.
 ```
 Read docs/groundplan.md. Build Phase 1 only: the folder structure, three layouts
 (public, portal, admin), the Prisma schema and seed data with fake customers.
-Store money as integer pesewas. Explain your plan before editing files,
+Store money as integer cents. Explain your plan before editing files,
 then run lint and a build and fix any errors.
 ```
 

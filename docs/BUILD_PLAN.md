@@ -1,14 +1,18 @@
-# Ghana Digital Bank: Master Build Prompt v2
+# PM Finance: US-Style Student Simulation Build Plan
 
 This file replaces `docs/BUILD_PLAN.md`. Save it as `docs/BUILD_PLAN.md` (overwrite) and tell your VS Code agent:
 "Read AGENTS.md, then docs/BUILD_PLAN.md, then execute the workstreams in priority order."
+
+## Current project scope
+
+PM Finance is a fictional student project with a US-style interface and USD-only simulated balances. It is not a US bank or other financial institution, has no real customers or deposits, and provides no real financial services. All locations, accounts, rates, and workflows are examples. Real payment, card, and foreign-exchange providers remain disabled.
 
 ## 0. Rules for the agent
 
 1. Read `AGENTS.md` and the guides in `node_modules/next/dist/docs/` before writing Next.js code.
 2. One Git branch per workstream. Commit after each working feature. Open a pull request per workstream.
 3. After each feature run `pnpm run lint`, `pnpm test`, `pnpm run build`. Never leave the build broken.
-4. Money is integer minor units (pesewas, cents) plus a currency code. Never floats. Never `Number(x) * 100`.
+4. Money is integer minor units (cents for the current USD-only demo) plus a currency code. Never floats. Never `Number(x) * 100`.
 5. Every state-changing API route: check session, check role on the server, validate with Zod, check `Origin`, write an audit log entry, return `{ error }` with the right status.
 6. Never commit `.env`, secrets or real customer data. Seed data is fictional.
 7. Write the test first for money, permissions and approvals.
@@ -26,7 +30,9 @@ The bank is not licensed yet. The site must never imply otherwise.
 - Do not use the word "Bank" in the brand name until a licence or licensed partner allows it. Make the brand name a single config value so it can be changed in one place.
 - Turning `LIVE_MODE` on requires a signed partner or licence record in `site.ts` and a passing `pnpm run compliance:check`.
 
-## 1. Audit of the live site (ghana-digital-bank-demo.vercel.app)
+## 1. Archived audit of the original Ghana demo site
+
+The findings below describe the prior Ghana-branded demo and are historical. Recheck applicable items against the current PM Finance student simulation before treating them as current.
 
 Pages checked: home, personal, business, loans, cards, rates, open-account, branches, help. Not yet checked: digital, about, contact, news, security, privacy, terms, login, register, portal, admin. The agent must review those in the code and fix the same classes of problem.
 
@@ -36,9 +42,9 @@ Priority | Finding | Fix
 
 P0 | The home page still links to `/admin` ("Staff demo") | Remove from every public page. Staff sign-in lives at `/admin/login` and is protected by `middleware.ts`
 
-P0 | Loans page states 12% flat rate, the calculator uses 18% annual | One rate source in config. Show method (flat or reducing balance), monthly payment, total interest, fees and APR
+P0 | Original loan page and calculator used inconsistent methods and rates | The demo now uses one configured flat rate and shows payment, interest, total repayment, and fees; APR remains explicitly uncalculated and must be implemented before any real lending use.
 
-P0 | Currency converter on Rates: "Illustrative USD per GHS" with example "USD 6.50" looks inverted | Define rate direction explicitly (`1 USD = X GHS`), validate, show timestamp and source. Use a rates provider adapter when live
+P0 | Original currency converter showed an inverted illustrative rate | The current student demo is USD-only and has no converter or FX quote. Implement a rates adapter only as a later, explicitly simulated/authorized feature.
 
 P1 | No contact details anywhere (Help, Cards, Business). Only a footer link | Contact page and footer: email, phone, address, hours, complaints process
 
@@ -218,14 +224,14 @@ Audit log | Read-only searchable table
 
 ### H. Compliance readiness (P0 before any real money)
 
-- [ ] Pages: privacy (Ghana Data Protection Act, 2012), terms, complaints, fees. Data retention rules.
+- [ ] Pages: privacy, terms, complaints, fees. Have a qualified lawyer review any future jurisdiction-specific disclosures and data-retention rules.
 - [ ] `docs/LICENSING.md`: licence or partner checklist (section 6). Risk register in `docs/RISKS.md`.
 
 ## 5. International and US-style readiness
 
-Goal: a product that can serve customers in several countries, including a US-style experience, through licensed partners. It does not make the bank a US institution.
+Goal: prepare a fictional multi-country demo. A US-style interface does not make this project a US institution or authorize real financial services.
 
-- [ ] Currency on every account, transaction and ledger line (`GHS`, `USD` first). Minor units per currency. Rounding rules. FX quotes with source, timestamp and spread, posted as balanced ledger entries through an FX position account.
+- [ ] Currency on every account, transaction and ledger line (`USD` for the current demo; other currencies only after multi-currency ledger support). Minor units per currency. Rounding rules. FX quotes with source, timestamp and spread, posted as balanced ledger entries through an FX position account.
 - [ ] Locale support: `en-GH` and `en-US` formats for dates, numbers and addresses, using a message catalogue so more languages can be added.
 - [ ] Country-specific onboarding rules in config (ID types, address formats, required documents).
 - [ ] US-style features only through a licensed sponsor bank or payment provider: account and routing numbers, ACH-style transfers, wire details, card issuing. Build them behind `PaymentProvider` and `CardIssuerProvider` adapters with simulated versions.
@@ -234,9 +240,8 @@ Goal: a product that can serve customers in several countries, including a US-st
 
 ## 6. What a licence or partnership involves (confirm each with a lawyer)
 
-- Ghana: Bank of Ghana licensing under the Banks and Specialised Deposit-Taking Institutions Act, 2016 (Act 930), or a payment services licence under the Payment Systems and Services Act, 2019 (Act 987), or partnership with a licensed bank. Anti-money-laundering obligations under the Anti-Money Laundering Act, 2020 (Act 1044). Bank of Ghana regulatory sandbox as a starting route.
-- United States: a bank charter, or a partnership with an FDIC-insured sponsor bank. Money transmitter registration and state licences where required. A written AML programme with customer identification, sanctions screening and suspicious activity reporting. Consumer rules for electronic transfers, savings disclosures, lending disclosures and privacy. PCI DSS for card data. No FDIC or "insured" wording unless the sponsor bank agreement says so.
-- Both: company registration, a compliance officer, written policies, regular audits and penetration testing.
+- United States (future work only): qualified legal review of charter or sponsor arrangements, applicable state licensing, AML and sanctions obligations, consumer disclosures, privacy requirements, and PCI DSS scope. No claim of charter, insurance, regulator approval, or partnership without a verified written record.
+- Any future real operation: company registration, a compliance officer, written policies, independent audits, and penetration testing.
 
 ## 7. Definition of done
 
@@ -248,4 +253,4 @@ Goal: a product that can serve customers in several countries, including a US-st
 
 ## 8. Prompt to paste into the VS Code agent
 
-> You are building Ghana Digital Bank in this repository. First read AGENTS.md and docs/BUILD_PLAN.md completely and follow the rules in section 0, including the honesty rules, without exception. Execute the workstreams in this order: A, B, C, then D, then E, F, G, H, and finally section 5. Use one Git branch per workstream. For each workstream write a short plan, implement every checklist item, add the tests named in the plan, run `pnpm run lint`, `pnpm test`, `pnpm run build` and `pnpm run compliance:check`, fix what fails, update the README progress section, and summarise what is done and what remains. Do not start the next workstream until the current one passes. Ask me before destructive migrations. Never remove the pre-launch status notice or add licence, insurance or regulator claims unless `site.ts` holds a verified record.
+> You are building PM Finance, a fictional US-style student simulation, not an operating bank. First read AGENTS.md and docs/BUILD_PLAN.md completely and follow the rules in section 0, including the honesty rules, without exception. Execute the workstreams in this order: A, B, C, then D, then E, F, G, H, and finally section 5. Use one Git branch per workstream. For each workstream write a short plan, implement every checklist item, add the tests named in the plan, run `pnpm run lint`, `pnpm test`, `pnpm run build` and `pnpm run compliance:check`, fix what fails, update the README progress section, and summarise what is done and what remains. Do not start the next workstream until the current one passes. Ask me before destructive migrations. Never remove the simulation status notice or add charter, insurance, regulator, or partner claims unless `site.ts` holds a verified record.

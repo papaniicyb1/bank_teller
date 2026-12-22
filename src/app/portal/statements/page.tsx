@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { auth } from "@/auth";
 import { StatementPrintButton } from "@/components/portal/statement-print-button";
-import { formatPesewas } from "@/lib/money";
+import { formatMinorUnits } from "@/lib/money";
 import { formatStatementDate, getDefaultStatementRange, parseStatementRange } from "@/lib/statement";
 import { prisma } from "@/lib/prisma";
 import { getAccountStatement } from "@/server/services/statements";
@@ -91,8 +91,8 @@ export default async function StatementsPage({ searchParams }: { searchParams: S
             </div>
           </div>
           <div className="mt-4 flex flex-wrap justify-between gap-3 border-y border-slate-200 py-3 text-sm">
-            <p>Opening balance: <strong>{formatPesewas(statement.openingBalance)}</strong></p>
-            <p>Closing balance: <strong>{formatPesewas(statement.closingBalance ?? statement.openingBalance)}</strong></p>
+            <p>Opening balance: <strong>{formatMinorUnits(statement.openingBalance)}</strong></p>
+            <p>Closing balance: <strong>{formatMinorUnits(statement.closingBalance ?? statement.openingBalance)}</strong></p>
           </div>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[42rem] text-left text-sm">
@@ -105,9 +105,9 @@ export default async function StatementsPage({ searchParams }: { searchParams: S
                     <td className="whitespace-nowrap px-3 py-2">{row.postedAt ? `${utcDateTime.format(row.postedAt)} UTC` : "—"}</td>
                     <td className="px-3 py-2">{row.type.toLowerCase().replaceAll("_", " ")}</td>
                     <td className="px-3 py-2 font-mono text-xs">{row.reference}</td>
-                    <td className="px-3 py-2 text-right">{row.debit ? formatPesewas(row.debit) : "—"}</td>
-                    <td className="px-3 py-2 text-right">{row.credit ? formatPesewas(row.credit) : "—"}</td>
-                    <td className="px-3 py-2 text-right font-semibold">{formatPesewas(row.balance)}</td>
+                    <td className="px-3 py-2 text-right">{row.debit ? formatMinorUnits(row.debit) : "—"}</td>
+                    <td className="px-3 py-2 text-right">{row.credit ? formatMinorUnits(row.credit) : "—"}</td>
+                    <td className="px-3 py-2 text-right font-semibold">{formatMinorUnits(row.balance)}</td>
                   </tr>
                 ))}
                 {!statement.rows.length && <tr><td colSpan={6} className="px-3 py-6 text-center text-slate-500">No posted activity during this period.</td></tr>}

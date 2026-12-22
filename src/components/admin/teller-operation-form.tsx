@@ -1,9 +1,9 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { formatPesewas } from "@/lib/money";
+import { formatMinorUnits } from "@/lib/money";
 
-type Receipt = { reference: string; amountPesewas: number; status: string };
+type Receipt = { reference: string; amountMinorUnits: number; status: string };
 
 export function TellerOperationForm({ accountNumber }: { accountNumber: string }) {
   const [operation, setOperation] = useState<"deposit" | "withdrawal">("deposit");
@@ -40,13 +40,13 @@ export function TellerOperationForm({ accountNumber }: { accountNumber: string }
         setMessage(error);
         return;
       }
-      if (!("reference" in result) || !("amountPesewas" in result) || !("status" in result)) {
+      if (!("reference" in result) || !("amountMinorUnits" in result) || !("status" in result)) {
         setMessage("The transaction response was incomplete. Check the transaction log before retrying.");
         return;
       }
       setReceipt({
         reference: String(result.reference),
-        amountPesewas: Number(result.amountPesewas),
+        amountMinorUnits: Number(result.amountMinorUnits),
         status: String(result.status),
       });
       idempotencyRef.current = null;
@@ -80,7 +80,7 @@ export function TellerOperationForm({ accountNumber }: { accountNumber: string }
       </div>
       <form className="space-y-4" onSubmit={submit}>
         <label className="block text-sm font-medium">
-          Amount (GHS)
+          Amount (USD)
           <input className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5" name="amount" inputMode="decimal" pattern="(?:0|[1-9][0-9]*)(?:\.[0-9]{1,2})?" placeholder="0.00" maxLength={24} required />
         </label>
         {message && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{message}</p>}
@@ -88,7 +88,7 @@ export function TellerOperationForm({ accountNumber }: { accountNumber: string }
       </form>
       {receipt && (
         <p aria-live="polite" className="mt-4 rounded-lg bg-emerald-50 p-4 text-sm text-emerald-950">
-          {receipt.status.toLowerCase()}: {formatPesewas(receipt.amountPesewas)} · Reference <span className="font-mono">{receipt.reference}</span>
+          {receipt.status.toLowerCase()}: {formatMinorUnits(receipt.amountMinorUnits)} · Reference <span className="font-mono">{receipt.reference}</span>
         </p>
       )}
     </div>

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { siteConfig } from "@/config/site";
 
 const links = [
   ["Personal", "/personal"],
@@ -15,13 +16,10 @@ const links = [
 export function SiteShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <div className="bg-emerald-950 px-4 py-2 text-center text-xs text-emerald-50">
-        Demonstration only · Simulated balances · Not a real bank
-      </div>
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-5 px-4 py-4 sm:px-6">
           <Link href="/" className="shrink-0 text-lg font-extrabold tracking-tight text-emerald-900">
-            Ghana Digital Bank
+            {siteConfig.brand}
           </Link>
           <nav aria-label="Main navigation" className="hidden items-center gap-5 lg:flex">
             {links.map(([label, href]) => (
@@ -51,9 +49,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <footer className="bg-slate-950 text-slate-300">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-3">
           <div>
-            <Link href="/" className="text-lg font-bold text-white">Ghana Digital Bank</Link>
+            <Link href="/" className="text-lg font-bold text-white">{siteConfig.brand}</Link>
             <p className="mt-3 max-w-sm text-sm leading-6 text-slate-400">
-              A software demonstration using fictional customers and simulated money. It does not provide banking or financial services.
+              A fictional student project using sample customers and simulated US-dollar balances. It does not provide financial services.
             </p>
           </div>
           <div>
@@ -72,7 +70,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           </div>
         </div>
         <p className="border-t border-white/10 px-4 py-4 text-center text-xs text-slate-500">
-          © {new Date().getFullYear()} Ghana Digital Bank · Demo environment only
+          © {new Date().getFullYear()} {siteConfig.brand} · Educational simulation only
         </p>
       </footer>
     </div>

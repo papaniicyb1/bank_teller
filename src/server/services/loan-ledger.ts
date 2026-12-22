@@ -5,7 +5,7 @@ import {
   Prisma,
   TransactionType,
 } from "@prisma/client";
-import { formatPesewas, MAX_PESWAS_AMOUNT } from "@/lib/money";
+import { formatMinorUnits, MAX_MINOR_UNITS_AMOUNT } from "@/lib/money";
 import { createUserNotification } from "@/server/services/notifications";
 import { LedgerOperationError } from "@/server/services/ledger";
 
@@ -169,7 +169,7 @@ export async function postLoanLedgerMovement(
     if (!Number.isSafeInteger(nextBalance) || nextBalance < 0) {
       throw new LedgerOperationError("INSUFFICIENT_FUNDS", "The account does not have enough demo funds.");
     }
-    if (nextBalance > MAX_PESWAS_AMOUNT) {
+    if (nextBalance > MAX_MINOR_UNITS_AMOUNT) {
       throw new LedgerOperationError("INVALID_AMOUNT", "The loan posting exceeds the supported balance range.");
     }
     if (ledger.account && ledger.account.balance !== ledger.balance) {
@@ -216,8 +216,8 @@ export async function postLoanLedgerMovement(
     userId: loan.customer.userId,
     category: "TRANSACTION",
     message: posting.kind === "DISBURSEMENT"
-      ? `A simulated loan disbursement of ${formatPesewas(postingAmount)} was credited to your demo account. Reference: ${posted.reference}.`
-      : `A simulated loan repayment of ${formatPesewas(postingAmount)} was posted. Reference: ${posted.reference}.`,
+      ? `A simulated loan disbursement of ${formatMinorUnits(postingAmount)} was credited to your demo account. Reference: ${posted.reference}.`
+      : `A simulated loan repayment of ${formatMinorUnits(postingAmount)} was posted. Reference: ${posted.reference}.`,
   });
   return posted;
 }

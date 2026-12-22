@@ -1,14 +1,15 @@
 {
-  "name": "bank-system",
+  "name": "pm-finance-student-demo",
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@10.28.2",
   "scripts": {
     "dev": "next dev",
-    "build": "next build --webpack",
+    "build": "npm run compliance:check && next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "compliance:check": "tsx scripts/compliance-check.ts",
     "test:watch": "vitest",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",

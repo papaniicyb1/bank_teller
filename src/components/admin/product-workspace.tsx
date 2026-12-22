@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { formatPesewas } from "@/lib/money";
+import { formatMinorUnits } from "@/lib/money";
 
 type Product = {
   id: string;
@@ -63,8 +63,8 @@ export function ProductWorkspace({ products }: { products: Product[] }) {
           </select>
         </label>
         <label className="block text-sm font-medium">Annual interest (%)<input name="interestRatePercent" inputMode="decimal" pattern="(?:0|[1-9][0-9]*)(?:\.[0-9]{1,2})?" required className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2" /></label>
-        <label className="block text-sm font-medium">Monthly fees (GHS)<input name="fees" inputMode="decimal" pattern="(?:0|[1-9][0-9]*)(?:\.[0-9]{1,2})?" required className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2" /></label>
-        <label className="block text-sm font-medium">Minimum balance (GHS)<input name="minimumBalance" inputMode="decimal" pattern="(?:0|[1-9][0-9]*)(?:\.[0-9]{1,2})?" required className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2" /></label>
+        <label className="block text-sm font-medium">Monthly fees (USD)<input name="fees" inputMode="decimal" pattern="(?:0|[1-9][0-9]*)(?:\.[0-9]{1,2})?" required className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2" /></label>
+        <label className="block text-sm font-medium">Minimum balance (USD)<input name="minimumBalance" inputMode="decimal" pattern="(?:0|[1-9][0-9]*)(?:\.[0-9]{1,2})?" required className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2" /></label>
         <button disabled={busy} className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy ? "Creating…" : "Create product"}</button>
       </form>
 
@@ -79,8 +79,8 @@ export function ProductWorkspace({ products }: { products: Product[] }) {
               </div>
               <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
                 <div><dt className="text-zinc-500">Annual interest</dt><dd>{(product.interestRate / 100).toFixed(2)}%</dd></div>
-                <div><dt className="text-zinc-500">Fees</dt><dd>{formatPesewas(product.fees)}</dd></div>
-                <div><dt className="text-zinc-500">Minimum balance</dt><dd>{formatPesewas(product.minimumBalance)}</dd></div>
+                <div><dt className="text-zinc-500">Fees</dt><dd>{formatMinorUnits(product.fees)}</dd></div>
+                <div><dt className="text-zinc-500">Minimum balance</dt><dd>{formatMinorUnits(product.minimumBalance)}</dd></div>
               </dl>
             </article>
           ))}

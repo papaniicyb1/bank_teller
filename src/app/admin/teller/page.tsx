@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { TellerOperationForm } from "@/components/admin/teller-operation-form";
-import { formatPesewas } from "@/lib/money";
+import { formatMinorUnits } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 
 export default async function TellerDeskPage({
@@ -41,7 +41,7 @@ export default async function TellerDeskPage({
             <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">{account.status.toLowerCase()}</p>
             <h2 className="mt-1 text-xl font-bold">{account.customer.fullName}</h2>
             <p className="mt-1 font-mono text-sm text-slate-600">{account.number} · {account.product.name}</p>
-            <p className="mt-2 font-semibold">{formatPesewas(account.balance)}</p>
+            <p className="mt-2 font-semibold">{formatMinorUnits(account.balance)}</p>
           </div>
           {account.status === "ACTIVE"
             ? <TellerOperationForm accountNumber={account.number} />

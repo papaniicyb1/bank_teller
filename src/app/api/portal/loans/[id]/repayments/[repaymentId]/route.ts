@@ -117,7 +117,7 @@ export async function POST(
     }
     return NextResponse.json({
       reference: outcome.reference,
-      amountPesewas: outcome.amount,
+      amountMinorUnits: outcome.amount,
       status: outcome.kind === "POSTED" ? "POSTED" : "ALREADY_POSTED",
     }, { status: outcome.kind === "POSTED" ? 201 : 200 });
   } catch (error) {

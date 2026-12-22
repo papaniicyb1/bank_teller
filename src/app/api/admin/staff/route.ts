@@ -3,6 +3,7 @@ import { hash } from "bcryptjs";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/auth";
+import { siteConfig } from "@/config/site";
 import { passwordSchema } from "@/lib/auth-validation";
 import { prisma } from "@/lib/prisma";
 import { createTotpSecret, encryptTotpSecret } from "@/lib/security/totp";
@@ -87,8 +88,8 @@ export async function POST(request: Request) {
       return user;
     });
 
-    const issuer = encodeURIComponent("Ghana Digital Bank Demo");
-    const label = encodeURIComponent(`Ghana Digital Bank Demo:${created.email}`);
+    const issuer = encodeURIComponent(`${siteConfig.brand} Demo`);
+    const label = encodeURIComponent(`${siteConfig.brand} Demo:${created.email}`);
     const provisioningUri = `otpauth://totp/${label}?secret=${secret}&issuer=${issuer}&digits=6&period=30`;
     return NextResponse.json({
       staff: { id: created.id, email: created.email },

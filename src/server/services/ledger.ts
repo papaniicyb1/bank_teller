@@ -6,7 +6,7 @@ import {
   Prisma,
   TransactionType,
 } from "@prisma/client";
-import { formatPesewas, MAX_PESWAS_AMOUNT } from "@/lib/money";
+import { formatMinorUnits, MAX_MINOR_UNITS_AMOUNT } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import { createUserNotification } from "@/server/services/notifications";
 
@@ -15,7 +15,7 @@ type LedgerOperation = {
     TransactionType,
     "DEPOSIT" | "WITHDRAWAL" | "TRANSFER" | "PAYMENT" | "GOAL_FUNDING"
   >;
-  amountPesewas: number;
+  amountMinorUnits: number;
   initiatedBy: string;
   idempotencyKey: string;
   accountNumbers: string[];
@@ -61,7 +61,7 @@ function requestHash(operation: LedgerOperation): string {
     .update(
       JSON.stringify({
         type: operation.type,
-        amountPesewas: operation.amountPesewas,
+        amountMinorUnits: operation.amountMinorUnits,
         initiatedBy: operation.initiatedBy,
         accountNumbers: operation.accountNumbers,
         branchId: operation.branchId,
@@ -74,11 +74,11 @@ function requestHash(operation: LedgerOperation): string {
 
 function validateOperation(operation: LedgerOperation) {
   if (
-    !Number.isSafeInteger(operation.amountPesewas) ||
-    operation.amountPesewas <= 0 ||
-    operation.amountPesewas > MAX_PESWAS_AMOUNT
+    !Number.isSafeInteger(operation.amountMinorUnits) ||
+    operation.amountMinorUnits <= 0 ||
+    operation.amountMinorUnits > MAX_MINOR_UNITS_AMOUNT
   ) {
-    throw new LedgerOperationError("INVALID_AMOUNT", "Amount must be positive whole pesewas.");
+    throw new LedgerOperationError("INVALID_AMOUNT", "Amount must be positive whole minor units.");
   }
   if (
     !operation.initiatedBy ||
@@ -262,7 +262,7 @@ async function post(operation: LedgerOperation) {
           !goal ||
           goal.customerId !== operation.goalFunding!.customerId ||
           goal.status !== "ACTIVE" ||
-          goal.currentAmount + operation.amountPesewas > goal.targetAmount ||
+          goal.currentAmount + operation.amountMinorUnits > goal.targetAmount ||
           goal.ledgerAccount.type !== LedgerAccountType.SAVINGS_GOAL ||
           goal.ledgerAccount.normalSide !== LedgerNormalSide.CREDIT
         ) {
@@ -276,32 +276,32 @@ async function post(operation: LedgerOperation) {
       const lines: JournalLine[] =
         operation.type === "DEPOSIT"
           ? [
-              { ledgerAccountId: cashAccount!.id, debit: operation.amountPesewas, credit: 0 },
-              { ledgerAccountId: source.ledgerAccount.id, debit: 0, credit: operation.amountPesewas },
+              { ledgerAccountId: cashAccount!.id, debit: operation.amountMinorUnits, credit: 0 },
+              { ledgerAccountId: source.ledgerAccount.id, debit: 0, credit: operation.amountMinorUnits },
             ]
           : operation.type === "WITHDRAWAL"
             ? [
-                { ledgerAccountId: source.ledgerAccount.id, debit: operation.amountPesewas, credit: 0 },
-                { ledgerAccountId: cashAccount!.id, debit: 0, credit: operation.amountPesewas },
+                { ledgerAccountId: source.ledgerAccount.id, debit: operation.amountMinorUnits, credit: 0 },
+                { ledgerAccountId: cashAccount!.id, debit: 0, credit: operation.amountMinorUnits },
               ]
             : operation.type === "TRANSFER"
               ? [
-                { ledgerAccountId: source.ledgerAccount.id, debit: operation.amountPesewas, credit: 0 },
-                { ledgerAccountId: destination!.ledgerAccount!.id, debit: 0, credit: operation.amountPesewas },
+                { ledgerAccountId: source.ledgerAccount.id, debit: operation.amountMinorUnits, credit: 0 },
+                { ledgerAccountId: destination!.ledgerAccount!.id, debit: 0, credit: operation.amountMinorUnits },
                 ]
               : operation.type === "GOAL_FUNDING"
                 ? [
-                    { ledgerAccountId: source.ledgerAccount.id, debit: operation.amountPesewas, credit: 0 },
-                    { ledgerAccountId: goal!.ledgerAccount.id, debit: 0, credit: operation.amountPesewas },
+                    { ledgerAccountId: source.ledgerAccount.id, debit: operation.amountMinorUnits, credit: 0 },
+                    { ledgerAccountId: goal!.ledgerAccount.id, debit: 0, credit: operation.amountMinorUnits },
                   ]
                 : [
-                  { ledgerAccountId: source.ledgerAccount.id, debit: operation.amountPesewas, credit: 0 },
-                  { ledgerAccountId: clearingAccount!.id, debit: 0, credit: operation.amountPesewas },
+                  { ledgerAccountId: source.ledgerAccount.id, debit: operation.amountMinorUnits, credit: 0 },
+                  { ledgerAccountId: clearingAccount!.id, debit: 0, credit: operation.amountMinorUnits },
                 ];
 
       const debits = lines.reduce((sum, line) => sum + line.debit, 0);
       const credits = lines.reduce((sum, line) => sum + line.credit, 0);
-      if (debits !== credits || debits !== operation.amountPesewas) {
+      if (debits !== credits || debits !== operation.amountMinorUnits) {
         throw new LedgerOperationError("LEDGER_IMBALANCED", "Transaction entries are not balanced.");
       }
 
@@ -333,7 +333,7 @@ async function post(operation: LedgerOperation) {
             "The transaction would overdraw an account.",
           );
         }
-        if (balance > MAX_PESWAS_AMOUNT) {
+        if (balance > MAX_MINOR_UNITS_AMOUNT) {
           throw new LedgerOperationError(
             "INVALID_AMOUNT",
             "The transaction exceeds the supported account balance range.",
@@ -364,7 +364,7 @@ async function post(operation: LedgerOperation) {
         data: {
           reference: `DB-${randomUUID().replaceAll("-", "").toUpperCase()}`,
           type: operation.type,
-          amount: operation.amountPesewas,
+          amount: operation.amountMinorUnits,
           status: "PENDING",
           initiatedBy: operation.initiatedBy,
           idempotencyKey: operation.idempotencyKey,
@@ -421,7 +421,7 @@ async function post(operation: LedgerOperation) {
         await createUserNotification(tx, {
           userId: customer.userId,
           category: "TRANSACTION",
-          message: `A simulated ${operation.type.toLowerCase()} of ${formatPesewas(operation.amountPesewas)} was posted. Reference: ${posted.reference}.`,
+          message: `A simulated ${operation.type.toLowerCase()} of ${formatMinorUnits(operation.amountMinorUnits)} was posted. Reference: ${posted.reference}.`,
         });
       }
       return posted;
@@ -448,7 +448,7 @@ async function post(operation: LedgerOperation) {
 export function postDeposit(input: Omit<LedgerOperation, "type" | "accountNumbers"> & { accountNumber: string }) {
   return post({
     type: TransactionType.DEPOSIT,
-    amountPesewas: input.amountPesewas,
+    amountMinorUnits: input.amountMinorUnits,
     initiatedBy: input.initiatedBy,
     idempotencyKey: input.idempotencyKey,
     accountNumbers: [input.accountNumber],
@@ -459,7 +459,7 @@ export function postDeposit(input: Omit<LedgerOperation, "type" | "accountNumber
 export function postWithdrawal(input: Omit<LedgerOperation, "type" | "accountNumbers"> & { accountNumber: string }) {
   return post({
     type: TransactionType.WITHDRAWAL,
-    amountPesewas: input.amountPesewas,
+    amountMinorUnits: input.amountMinorUnits,
     initiatedBy: input.initiatedBy,
     idempotencyKey: input.idempotencyKey,
     accountNumbers: [input.accountNumber],
@@ -475,7 +475,7 @@ export function postTransfer(
 ) {
   return post({
     type: TransactionType.TRANSFER,
-    amountPesewas: input.amountPesewas,
+    amountMinorUnits: input.amountMinorUnits,
     initiatedBy: input.initiatedBy,
     idempotencyKey: input.idempotencyKey,
     accountNumbers: [input.sourceAccountNumber, input.destinationAccountNumber],
@@ -492,7 +492,7 @@ export function postBillPayment(
 ) {
   return post({
     type: TransactionType.PAYMENT,
-    amountPesewas: input.amountPesewas,
+    amountMinorUnits: input.amountMinorUnits,
     initiatedBy: input.initiatedBy,
     idempotencyKey: input.idempotencyKey,
     accountNumbers: [input.accountNumber],
@@ -513,7 +513,7 @@ export function postGoalFunding(
 ) {
   return post({
     type: TransactionType.GOAL_FUNDING,
-    amountPesewas: input.amountPesewas,
+    amountMinorUnits: input.amountMinorUnits,
     initiatedBy: input.initiatedBy,
     idempotencyKey: input.idempotencyKey,
     accountNumbers: [input.accountNumber],

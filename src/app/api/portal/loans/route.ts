@@ -2,7 +2,8 @@ import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/auth";
-import { parseGhsToPesewas } from "@/lib/money";
+import { demoLoanConfig } from "@/config/products";
+import { parseUsdToMinorUnits } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import { createUserNotification } from "@/server/services/notifications";
 
@@ -44,14 +45,14 @@ export async function POST(request: Request) {
   const body: unknown = await request.json().catch(() => null);
   const parsed = requestSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Choose an eligible account, amount and term." }, { status: 400 });
-  let amountPesewas: number;
+  let amountMinorUnits: number;
   try {
-    amountPesewas = parseGhsToPesewas(parsed.data.amount);
+    amountMinorUnits = parseUsdToMinorUnits(parsed.data.amount);
   } catch {
-    return NextResponse.json({ error: "Enter a valid GHS amount with at most two decimals." }, { status: 400 });
+    return NextResponse.json({ error: "Enter a valid USD amount with at most two decimals." }, { status: 400 });
   }
-  if (amountPesewas < 10_000 || amountPesewas > 10_000_000) {
-    return NextResponse.json({ error: "Demo loan amounts must be between GHS 100 and GHS 100,000." }, { status: 400 });
+  if (amountMinorUnits < 10_000 || amountMinorUnits > 10_000_000) {
+    return NextResponse.json({ error: "Demo loan amounts must be between USD 100 and USD 100,000." }, { status: 400 });
   }
 
   try {
@@ -75,8 +76,8 @@ export async function POST(request: Request) {
           customerId: user.customer!.id,
           accountId: account.id,
           branchId: account.branchId,
-          amount: amountPesewas,
-          rate: 1200,
+          amount: amountMinorUnits,
+          rate: demoLoanConfig.annualFlatRateBasisPoints,
           term: parsed.data.term,
           status: "PENDING",
         },

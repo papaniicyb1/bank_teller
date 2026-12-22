@@ -218,6 +218,7 @@ model Account {
   branchId          String
   branch            Branch              @relation(fields: [branchId], references: [id])
   status            AccountStatus       @default(ACTIVE)
+  currency          String              @default("USD")
   balance           Int                 @default(0)
   ledgerAccountId   String?             @unique
   ledgerAccount     LedgerAccount?      @relation(fields: [ledgerAccountId], references: [id], onDelete: Restrict)
@@ -235,6 +236,7 @@ model Transaction {
   reference      String            @unique
   type           TransactionType
   status         TransactionStatus @default(PENDING)
+  currency       String            @default("USD")
   amount         Int
   initiatedBy    String
   idempotencyKey String            @unique
@@ -277,7 +279,7 @@ model LedgerAccount {
   name        String
   type        LedgerAccountType
   normalSide  LedgerNormalSide
-  currency    String            @default("GHS")
+  currency    String            @default("USD")
   balance     Int               @default(0)
   account     Account?
   savingsGoal SavingsGoal?
@@ -308,6 +310,7 @@ model LedgerEntry {
   transaction     Transaction   @relation(fields: [transactionId], references: [id])
   ledgerAccountId String
   ledgerAccount   LedgerAccount @relation(fields: [ledgerAccountId], references: [id])
+  currency        String        @default("USD")
   debit           Int           @default(0)
   credit          Int           @default(0)
   createdAt       DateTime      @default(now())

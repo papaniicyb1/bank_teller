@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { LedgerAccountType, LedgerNormalSide } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
-import { parseGhsToPesewas } from "@/lib/money";
+import { parseUsdToMinorUnits } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import { createSavingsGoalSchema } from "@/lib/savings-goal-validation";
 
@@ -47,10 +47,10 @@ export async function POST(request: Request) {
 
   let targetAmount: number;
   try {
-    targetAmount = parseGhsToPesewas(parsed.data.targetAmount);
+    targetAmount = parseUsdToMinorUnits(parsed.data.targetAmount);
     if (targetAmount === 0) return NextResponse.json({ error: "Target amount must be greater than zero." }, { status: 400 });
   } catch {
-    return NextResponse.json({ error: "Enter a valid GHS target with at most two decimals." }, { status: 400 });
+    return NextResponse.json({ error: "Enter a valid USD target with at most two decimals." }, { status: 400 });
   }
 
   try {

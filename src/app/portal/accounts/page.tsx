@@ -1,6 +1,6 @@
 import { auth } from "@/auth";
 import { AccountApplicationWorkspace } from "@/components/portal/account-application-workspace";
-import { formatPesewas } from "@/lib/money";
+import { formatMinorUnits } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 
@@ -43,7 +43,7 @@ export default async function CustomerAccountsPage() {
   return (
     <section className="p-6">
       <h1 className="text-3xl font-bold">Your accounts</h1>
-      <p className="mt-2 text-slate-600">Balances are simulated and stored as integer pesewas.</p>
+      <p className="mt-2 text-slate-600">Balances are simulated and stored as integer minor units.</p>
       <div className="mt-6 space-y-4">
         {accounts.map((account) => (
           <Link key={account.id} href={`/portal/accounts/${account.id}`} className="block rounded-xl border border-slate-200 bg-white p-5 hover:border-emerald-300">
@@ -53,7 +53,7 @@ export default async function CustomerAccountsPage() {
                 <p className="mt-1 font-mono text-sm text-slate-600">{account.number}</p>
                 <p className="mt-1 text-xs text-slate-500">{account.branch.name} · {account.status.toLowerCase()}</p>
               </div>
-              <p className="text-xl font-bold">{formatPesewas(account.balance)}</p>
+              <p className="text-xl font-bold">{formatMinorUnits(account.balance)}</p>
             </div>
           </Link>
         ))}

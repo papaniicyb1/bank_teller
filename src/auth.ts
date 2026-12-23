@@ -14,6 +14,8 @@ import {
 import { prisma } from "@/lib/prisma";
 import { decryptTotpSecret, verifyTotp } from "@/lib/security/totp";
 import { SESSION_MAX_AGE_SECONDS } from "@/lib/session-timeout";
+import { consumeRecoveryCode } from "@/server/services/recovery-codes";
+import { recordSuccessfulLogin } from "@/server/services/login-history";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   secret: env.AUTH_SECRET,
@@ -25,7 +27,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       credentials: {
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
-        otp: { label: "Authenticator code", type: "text" },
+        otp: { label: "Authenticator or recovery code", type: "text" },
       },
       async authorize(credentials, request) {
         const parsed = loginSchema.safeParse(credentials);
@@ -50,12 +52,25 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         const passwordValid = await compare(password, user.passwordHash);
         const otpValid = passwordValid && verifyTotp(decryptTotpSecret(user.otpSecret), otp);
-        if (!otpValid) {
+        const recoveryCodeValid = passwordValid && !otpValid && await consumeRecoveryCode({
+          userId: user.id,
+          code: otp,
+          userAgent: request.headers.get("user-agent"),
+          ip: clientIp,
+        });
+        if (!otpValid && !recoveryCodeValid) {
           await recordLoginFailure(email, clientIp);
           await recordLoginAuditEvent(email, clientIp, "FAILED");
           return null;
         }
 
+        if (otpValid) {
+          await prisma.$transaction((transaction) => recordSuccessfulLogin(transaction, {
+            userId: user.id,
+            userAgent: request.headers.get("user-agent"),
+            ip: clientIp,
+          }));
+        }
         await clearLoginFailures(email, clientIp);
         return {
           id: user.id,

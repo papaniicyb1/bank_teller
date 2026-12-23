@@ -75,6 +75,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           {kycRoles.includes(user.role) && <Link className="block px-3 py-2" href="/admin/kyc">Identity review</Link>}
           {ticketRoles.includes(user.role) && <Link className="block px-3 py-2" href="/admin/tickets">Support tickets</Link>}
           {auditRoles.includes(user.role) && <Link className="block px-3 py-2" href="/admin/audit">Audit log</Link>}
+          <Link className="block px-3 py-2" href="/admin/security">Security</Link>
         </nav>
       </aside>
       <main className="md:ml-60">

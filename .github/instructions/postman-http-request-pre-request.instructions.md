@@ -40,7 +40,7 @@ Ensure the scripts are robust, readable, and follow Postman scripting standards.
 // Types from @postman/test-script-types-plugin are available
 // Set a dynamic timestamp variable
 pm.environment.set('currentTimestamp', Date.now());
-// Generate a random UUID and set as an environment variable
+// Generate a random UUID and set as a variable
 pm.environment.set('uuid', pm.variables.replaceIn('{{$guid}}'));
 ```
 

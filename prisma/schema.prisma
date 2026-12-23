@@ -136,6 +136,9 @@ model User {
   otpSecret              String?
   otpEnabled             Boolean                 @default(false)
   authVersion            Int                     @default(0)
+  passwordResetTokens    PasswordResetToken[]
+  recoveryCodes          RecoveryCode[]
+  loginHistory           LoginHistory[]
   customer               Customer?
   staff                  Staff?
   notifications          Notification[]
@@ -501,6 +504,42 @@ model AuditLog {
   target    String
   ipAddress String
   createdAt DateTime @default(now())
+}
+
+model PasswordResetToken {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId, expiresAt])
+}
+
+model RecoveryCode {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash  String
+  usedAt    DateTime?
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@unique([userId, codeHash])
+  @@index([userId, createdAt])
+}
+
+model LoginHistory {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deviceLabel String
+  ipHash      String?
+  createdAt   DateTime @default(now())
+
+  @@index([userId, createdAt])
 }
 
 model AuthThrottle {

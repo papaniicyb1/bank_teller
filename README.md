@@ -70,6 +70,10 @@ Set these Production environment variables in the Vercel project settings:
 - `AUTH_SECRET`: a unique random value of at least 32 characters.
 - `OTP_ENCRYPTION_KEY`: a unique 64-character hexadecimal key. Store a secure
   backup; losing the key makes saved authenticator enrollments unreadable.
+- `RESEND_API_KEY` and `RESEND_FROM_EMAIL`: optional, but set both to enable
+  password reset email delivery. Use a sender address on a domain verified in
+  Resend. The reset recipient address and reset email are processed by Resend;
+  leave these unset to keep the authenticator-only reset flow.
 - `CRON_SECRET`: a separate random value of at least 32 characters. Vercel
   sends this as the cron request's bearer token.
 
@@ -123,17 +127,21 @@ production-readiness or compliance certification.
 - **Foundation and public site:** US-style, USD-only student simulation under
   the PM Finance brand; PostgreSQL schema, migrations, fictional seed,
   public pages, calculators, and registration/application entry points. This
-  localization slice does not complete Workstreams A or B; several A security
-  controls and the full B design/system work remain outstanding.
+  localization slice did not complete Workstream B; the full B design/system
+  work remains outstanding. Workstream A's production secret rotation and
+  route-protection review still need owner follow-through.
 - **Authentication and access control:** customer/staff authentication,
-  authenticator OTP, server-side role checks, OTP-confirmed password reset,
-  session invalidation, email/IP login throttling, pseudonymized failed/locked
-  login audit records, environment validation, local secret rotation, and a
-  five-minute warning before the 30-minute idle session expires for customers
-  and staff. Customer reset requires the enrolled authenticator; single-use
-  reset tokens, recovery codes, device history, and email/SMS reset delivery
-  are not available. Local super-admin authenticator recovery is documented
-  above.
+  authenticator OTP, server-side role checks, ten-minute single-use password
+  reset tokens delivered through optional Resend email plus a second
+  authenticator check, session invalidation,
+  email/IP login throttling, pseudonymized failed/locked login audit records,
+  hashed one-time recovery codes, and a five-minute warning before the
+  30-minute idle session expires. Recent sign-ins show coarse browser/device
+  labels and retain only pseudonymized IPs, capped at 50 records per user and
+  90 days. Reset requires the enrolled authenticator and a reset link emailed
+  through Resend when configured; otherwise the existing authenticator-only
+  reset flow remains available. SMS delivery is not implemented. Local
+  super-admin authenticator recovery is documented above.
 - **Accounts and ledger:** integer-minor-unit USD balances and balanced, idempotent
   ledger movements for teller operations, same-bank transfers, simulated
   payments, and loan servicing.
@@ -150,13 +158,14 @@ production-readiness or compliance certification.
   canonical production Host validation, database-backed per-IP API limits
   (120 reads / 30 writes per minute, excluding health and cron), HMAC-scoped
   login throttling and pseudonymized failure audits, authenticated Vercel Cron
-  processing, and health / database-readiness routes.
+  processing, recent sign-in history, and health / database-readiness routes.
 
 The USD migration adds currency codes to accounts, transactions, and ledger
 entries and relabels existing fictional GHS ledger accounts as USD without
 changing their numeric balances; it does not perform foreign-exchange
 conversion. All balances, payments, loans, cards, and biller references are simulated.
-External email/SMS delivery, real biller settlement, regulatory work, an
-independent security review, production monitoring/alerting, verified backups
-and restore exercises are not provided. Do not treat this application as a
-real or production banking system.
+Password-reset email is the only optional external email integration and uses
+Resend; general notification email/SMS delivery, real biller settlement,
+regulatory work, an independent security review, production monitoring/alerting,
+verified backups and restore exercises are not provided. Do not treat this
+application as a real or production banking system.

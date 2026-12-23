@@ -21,7 +21,9 @@ export const registrationSchema = z.object({
 export const loginSchema = z.object({
   email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()),
   password: z.string().min(1).max(72).refine((value) => new TextEncoder().encode(value).length <= 72),
-  otp: z.string().regex(/^\d{6}$/),
+  otp: z.string()
+    .regex(/^(?:\d{6}|(?:[A-Fa-f0-9]{24}|[A-Fa-f0-9]{8}(?:-[A-Fa-f0-9]{8}){2}))$/)
+    .transform((value) => value.replaceAll("-", "").toUpperCase()),
 });
 
 export const registrationVerificationSchema = z.object({
@@ -29,10 +31,23 @@ export const registrationVerificationSchema = z.object({
   otp: z.string().regex(/^\d{6}$/),
 });
 
-export const passwordResetSchema = z.object({
+export const passwordResetTokenSchema = z.object({
   email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()),
   otp: z.string().regex(/^\d{6}$/),
+});
+
+export const passwordResetTokenExchangeSchema = z.object({
+  token: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+});
+
+export const passwordResetCompletionSchema = z.object({
+  otp: z.string().regex(/^\d{6}$/),
   password: passwordSchema,
+});
+
+export const recoveryCodeRequestSchema = z.object({
+  otp: z.string().regex(/^\d{6}$/),
+  confirmReplace: z.boolean(),
 });
 
 export type RegistrationInput = z.infer<typeof registrationSchema>;

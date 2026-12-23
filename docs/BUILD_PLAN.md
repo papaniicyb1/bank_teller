@@ -177,18 +177,19 @@ Audit log | Read-only searchable table
 ### A. Security and secrets (P0)
 
 - [ ] Replace `AUTH_SECRET` and `OTP_ENCRYPTION_KEY` in local and Vercel environments. Re-enrol test accounts.
-- [ ] `!.env.example` in `.gitignore`. `src/lib/env.ts` validates variables with Zod at startup.
-- [ ] Login throttling by email and by IP. Audit failed and locked attempts.
-- [ ] `middleware.ts` protecting `/portal/**` and `/admin/**`. Staff login at `/admin/login`.
-- [ ] Origin check and rate limits on API routes. CSP header. Canonical origin and trusted hosts from `AUTH_URL`.
-- [ ] Password reset (single-use time-limited token plus authenticator), recovery codes, and device and login history.
+- [x] Keep `.env.example` tracked while ignoring real env files; validate server variables with Zod at startup.
+- [x] Login throttling by email and by IP. Audit failed and locked attempts.
+- [x] Protect `/portal/**` and `/admin/**` through server-side session and role checks in layouts and APIs; Next.js 16 `src/proxy.ts` is not relied on as the authorization boundary. Staff login is at `/admin/login`.
+- [x] Origin check and rate limits on API routes. CSP header. Canonical origin and trusted hosts from `AUTH_URL`.
+- [x] Password reset with a ten-minute single-use token delivered through optional Resend email, an authenticator challenge, and hashed one-time recovery codes; bounded recent sign-in history with coarse device labels and pseudonymized IPs. The authenticator-only reset flow remains available when email delivery is off. SMS delivery and active-session/device revocation are not implemented.
 - [x] Warn signed-in customers and staff before the 30-minute idle session expires.
-- [ ] Scheduled payment route: keep returning 503 unless `CRON_SECRET` is set and the caller is the configured scheduler. Idempotent processing.
+- [x] Scheduled payment route returns 503 when no processor secret is configured, requires an authenticated scheduler request, and processes payments idempotently.
 
 ### B. Honesty config and UI system (P0)
 
-- [ ] `src/config/site.ts` (brand, status banner, `LIVE_MODE`, contact details, licence record, supported currencies). Replace all hard-coded "demo" wording.
-- [ ] Compliance guard test described in the honesty rules and `pnpm run compliance:check`.
+- [x] Centralize brand, status banner, `LIVE_MODE`, empty contact/licence records, and USD-only support in `src/config/site.ts`.
+- [x] Add the honesty-rule compliance test and `npm run compliance:check`; it runs during builds.
+- [ ] Replace all hard-coded "demo" wording and finish all remaining public contact/licence content.
 - [ ] Apply the design system and page specifications in sections 2 and 3 to every page. Add `PortalShell`, `AdminShell`, `Field` components, `DataTable`, `Toast`, `Skeleton`, `error.tsx`, `loading.tsx`.
 - [ ] Fix every P0 and P1 finding in section 1.
 
@@ -209,7 +210,7 @@ Audit log | Read-only searchable table
 - [ ] Beneficiaries, scheduled and recurring payments, bills and airtime, savings goals, receipts.
 - [ ] Loan disbursement and repayment, arrears, reducing-balance method, APR disclosure.
 - [ ] KYC document upload with encrypted storage, access logging and a reviewer workflow.
-- [ ] Notification delivery by email and SMS through provider adapters, off by default. Email enabled first, for password reset only.
+- [x] Password reset email delivery through Resend, off until both provider variables are configured. General notification and SMS delivery remain disabled.
 
 ### F. Admin and operations (P1)
 

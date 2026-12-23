@@ -9,10 +9,19 @@ export const serverEnvSchema = z.object({
   AUTH_SECRET: z.string().min(32),
   OTP_ENCRYPTION_KEY: z.string().regex(/^[a-fA-F0-9]{64}$/),
   OTP_ENCRYPTION_KEY_PREVIOUS: z.string().regex(/^[a-fA-F0-9]{64}$/).optional(),
+  RESEND_API_KEY: z.string().min(1).optional(),
+  RESEND_FROM_EMAIL: z.string().email().optional(),
   CRON_SECRET: z.string().min(32).optional(),
   SCHEDULED_PAYMENT_CRON_SECRET: z.string().min(32).optional(),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 }).superRefine((value, context) => {
+  if (Boolean(value.RESEND_API_KEY) !== Boolean(value.RESEND_FROM_EMAIL)) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: [value.RESEND_API_KEY ? "RESEND_FROM_EMAIL" : "RESEND_API_KEY"],
+      message: "Set both Resend email variables to enable password reset delivery",
+    });
+  }
   if (
     value.CRON_SECRET &&
     value.SCHEDULED_PAYMENT_CRON_SECRET &&

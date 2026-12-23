@@ -11,6 +11,27 @@ describe("server environment validation", () => {
     })).not.toThrow();
   });
 
+  it("requires a Resend API key and sender address to be configured together", () => {
+    const base: NodeJS.ProcessEnv = {
+      DATABASE_URL: "postgresql://demo:demo@localhost:5432/bank_teller",
+      AUTH_SECRET: "a".repeat(32),
+      OTP_ENCRYPTION_KEY: "b".repeat(64),
+      NODE_ENV: "test",
+    };
+    expect(() => parseServerEnv({ ...base, RESEND_API_KEY: "re_demo" })).toThrow(/RESEND_FROM_EMAIL/);
+    expect(() => parseServerEnv({ ...base, RESEND_FROM_EMAIL: "no-reply@example.test" })).toThrow(/RESEND_API_KEY/);
+    expect(() => parseServerEnv({
+      ...base,
+      RESEND_API_KEY: "re_demo",
+      RESEND_FROM_EMAIL: "no-reply@example.test",
+    })).not.toThrow();
+    expect(() => parseServerEnv({
+      ...base,
+      RESEND_API_KEY: "re_demo",
+      RESEND_FROM_EMAIL: "not-an-email",
+    })).toThrow(/RESEND_FROM_EMAIL/);
+  });
+
   it("reports invalid variable names without echoing their values", () => {
     expect(() => parseServerEnv({
       DATABASE_URL: "not-a-url-with-secret",

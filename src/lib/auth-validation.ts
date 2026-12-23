@@ -36,6 +36,10 @@ export const passwordResetTokenSchema = z.object({
   otp: z.string().regex(/^\d{6}$/),
 });
 
+export const passwordResetTokenExchangeSchema = z.object({
+  token: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+});
+
 export const passwordResetCompletionSchema = z.object({
   otp: z.string().regex(/^\d{6}$/),
   password: passwordSchema,

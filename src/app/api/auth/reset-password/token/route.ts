@@ -9,6 +9,7 @@ import {
 } from "@/lib/password-reset-token";
 import { prisma } from "@/lib/prisma";
 import { decryptTotpSecret, verifyTotp } from "@/lib/security/totp";
+import { PasswordResetEmailProviderError, sendPasswordResetEmail } from "@/server/services/password-reset-email";
 
 const genericFailure = "The account or authenticator code could not be verified.";
 const cookieOptions = {
@@ -34,7 +35,7 @@ export async function POST(request: NextRequest) {
 
   const user = await prisma.user.findUnique({
     where: { email },
-    select: { id: true, status: true, otpEnabled: true, otpSecret: true },
+    select: { id: true, email: true, status: true, otpEnabled: true, otpSecret: true },
   });
   if (
     !user ||
@@ -48,10 +49,36 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: genericFailure }, { status: 400 });
   }
 
-  const { token, tokenHash } = createPasswordResetToken();
+  const resendApiKey = env.RESEND_API_KEY;
+  const resendFromEmail = env.RESEND_FROM_EMAIL;
+  const emailDeliveryEnabled = Boolean(resendApiKey && resendFromEmail);
   const now = new Date();
+  if (emailDeliveryEnabled) {
+    let recentToken: { id: string } | null;
+    try {
+      recentToken = await prisma.passwordResetToken.findFirst({
+        where: {
+          userId: user.id,
+          createdAt: { gt: new Date(now.getTime() - 60_000) },
+        },
+        select: { id: true },
+      });
+    } catch {
+      console.error("Recent password reset email check failed");
+      return NextResponse.json({ error: "Password reset is temporarily unavailable." }, { status: 500 });
+    }
+    if (recentToken) {
+      return NextResponse.json(
+        { error: "A reset email was sent recently. Wait one minute before requesting another." },
+        { status: 429 },
+      );
+    }
+  }
+
+  const { token, tokenHash } = createPasswordResetToken();
+  let resetTokenId: string;
   try {
-    await prisma.$transaction(async (transaction) => {
+    resetTokenId = await prisma.$transaction(async (transaction) => {
       await transaction.passwordResetToken.updateMany({
         where: { userId: user.id, consumedAt: null },
         data: { consumedAt: now },
@@ -65,7 +92,7 @@ export async function POST(request: NextRequest) {
           ],
         },
       });
-      await transaction.passwordResetToken.create({
+      const resetToken = await transaction.passwordResetToken.create({
         data: {
           userId: user.id,
           tokenHash,
@@ -80,6 +107,7 @@ export async function POST(request: NextRequest) {
           ipAddress: clientIp ?? "unknown",
         },
       });
+      return resetToken.id;
     });
     await clearLoginFailures(email, clientIp);
   } catch (error) {
@@ -87,10 +115,59 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Password reset is temporarily unavailable." }, { status: 500 });
   }
 
-  const response = NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
-  response.cookies.set(PASSWORD_RESET_TOKEN_COOKIE, token, {
-    ...cookieOptions,
-    maxAge: PASSWORD_RESET_TOKEN_TTL_SECONDS,
-  });
+  if (emailDeliveryEnabled && resendApiKey && resendFromEmail) {
+    try {
+      await sendPasswordResetEmail({
+        apiKey: resendApiKey,
+        fromEmail: resendFromEmail,
+        appOrigin: env.AUTH_URL ?? request.nextUrl.origin,
+        recipient: user.email,
+        token,
+      });
+    } catch (error) {
+      try {
+        await prisma.$transaction(async (transaction) => {
+          await transaction.passwordResetToken.updateMany({
+            where: { id: resetTokenId, consumedAt: null },
+            data: { consumedAt: new Date() },
+          });
+          await transaction.auditLog.create({
+            data: {
+              actorId: user.id,
+              action: "PASSWORD_RESET_EMAIL_FAILED",
+              target: `User:${user.id}`,
+              ipAddress: clientIp ?? "unknown",
+            },
+          });
+        });
+      } catch {
+        console.error("Password reset email failed and its token could not be revoked");
+        return NextResponse.json({ error: "Password reset is temporarily unavailable." }, { status: 500 });
+      }
+
+      if (error instanceof PasswordResetEmailProviderError) {
+        console.error("Password reset email provider rejected the message", { status: error.status });
+      } else {
+        console.error("Password reset email delivery failed");
+      }
+      return NextResponse.json(
+        { error: "Password reset email could not be sent. Please try again later." },
+        { status: 503 },
+      );
+    }
+  }
+
+  const response = NextResponse.json(
+    { ok: true, emailSent: emailDeliveryEnabled },
+    { headers: { "Cache-Control": "no-store" } },
+  );
+  if (!emailDeliveryEnabled) {
+    response.cookies.set(PASSWORD_RESET_TOKEN_COOKIE, token, {
+      ...cookieOptions,
+      maxAge: PASSWORD_RESET_TOKEN_TTL_SECONDS,
+    });
+  } else {
+    response.cookies.set(PASSWORD_RESET_TOKEN_COOKIE, "", { ...cookieOptions, maxAge: 0 });
+  }
   return response;
 }

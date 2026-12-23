@@ -70,6 +70,10 @@ Set these Production environment variables in the Vercel project settings:
 - `AUTH_SECRET`: a unique random value of at least 32 characters.
 - `OTP_ENCRYPTION_KEY`: a unique 64-character hexadecimal key. Store a secure
   backup; losing the key makes saved authenticator enrollments unreadable.
+- `RESEND_API_KEY` and `RESEND_FROM_EMAIL`: optional, but set both to enable
+  password reset email delivery. Use a sender address on a domain verified in
+  Resend. The reset recipient address and reset email are processed by Resend;
+  leave these unset to keep the authenticator-only reset flow.
 - `CRON_SECRET`: a separate random value of at least 32 characters. Vercel
   sends this as the cron request's bearer token.
 
@@ -128,13 +132,16 @@ production-readiness or compliance certification.
   route-protection review still need owner follow-through.
 - **Authentication and access control:** customer/staff authentication,
   authenticator OTP, server-side role checks, ten-minute single-use password
-  reset tokens plus a second authenticator check, session invalidation,
+  reset tokens delivered through optional Resend email plus a second
+  authenticator check, session invalidation,
   email/IP login throttling, pseudonymized failed/locked login audit records,
   hashed one-time recovery codes, and a five-minute warning before the
   30-minute idle session expires. Recent sign-ins show coarse browser/device
   labels and retain only pseudonymized IPs, capped at 50 records per user and
-  90 days. Reset requires the enrolled authenticator; no reset email/SMS is
-  sent. Local super-admin authenticator recovery is documented above.
+  90 days. Reset requires the enrolled authenticator and a reset link emailed
+  through Resend when configured; otherwise the existing authenticator-only
+  reset flow remains available. SMS delivery is not implemented. Local
+  super-admin authenticator recovery is documented above.
 - **Accounts and ledger:** integer-minor-unit USD balances and balanced, idempotent
   ledger movements for teller operations, same-bank transfers, simulated
   payments, and loan servicing.
@@ -157,7 +164,8 @@ The USD migration adds currency codes to accounts, transactions, and ledger
 entries and relabels existing fictional GHS ledger accounts as USD without
 changing their numeric balances; it does not perform foreign-exchange
 conversion. All balances, payments, loans, cards, and biller references are simulated.
-External email/SMS delivery, real biller settlement, regulatory work, an
-independent security review, production monitoring/alerting, verified backups
-and restore exercises are not provided. Do not treat this application as a
-real or production banking system.
+Password-reset email is the only optional external email integration and uses
+Resend; general notification email/SMS delivery, real biller settlement,
+regulatory work, an independent security review, production monitoring/alerting,
+verified backups and restore exercises are not provided. Do not treat this
+application as a real or production banking system.

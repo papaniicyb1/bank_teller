@@ -181,7 +181,7 @@ Audit log | Read-only searchable table
 - [x] Login throttling by email and by IP. Audit failed and locked attempts.
 - [x] Protect `/portal/**` and `/admin/**` through server-side session and role checks in layouts and APIs; Next.js 16 `src/proxy.ts` is not relied on as the authorization boundary. Staff login is at `/admin/login`.
 - [x] Origin check and rate limits on API routes. CSP header. Canonical origin and trusted hosts from `AUTH_URL`.
-- [x] Password reset with a ten-minute single-use token plus authenticator; hashed one-time recovery codes; bounded recent sign-in history with coarse device labels and pseudonymized IPs. Email/SMS delivery and active-session/device revocation are not implemented.
+- [x] Password reset with a ten-minute single-use token delivered through optional Resend email, an authenticator challenge, and hashed one-time recovery codes; bounded recent sign-in history with coarse device labels and pseudonymized IPs. The authenticator-only reset flow remains available when email delivery is off. SMS delivery and active-session/device revocation are not implemented.
 - [x] Warn signed-in customers and staff before the 30-minute idle session expires.
 - [x] Scheduled payment route returns 503 when no processor secret is configured, requires an authenticated scheduler request, and processes payments idempotently.
 
@@ -210,7 +210,7 @@ Audit log | Read-only searchable table
 - [ ] Beneficiaries, scheduled and recurring payments, bills and airtime, savings goals, receipts.
 - [ ] Loan disbursement and repayment, arrears, reducing-balance method, APR disclosure.
 - [ ] KYC document upload with encrypted storage, access logging and a reviewer workflow.
-- [ ] Notification delivery by email and SMS through provider adapters, off by default. Email enabled first, for password reset only.
+- [x] Password reset email delivery through Resend, off until both provider variables are configured. General notification and SMS delivery remain disabled.
 
 ### F. Admin and operations (P1)
 

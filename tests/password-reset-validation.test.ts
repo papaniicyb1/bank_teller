@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   passwordResetCompletionSchema,
+  passwordResetTokenExchangeSchema,
   passwordResetTokenSchema,
 } from "../src/lib/auth-validation";
 
@@ -23,5 +24,11 @@ describe("password reset validation", () => {
       otp: "123456",
       password: "A-strong-demo-password-9",
     }).success).toBe(true);
+  });
+
+  it("accepts only a correctly sized opaque email reset token", () => {
+    expect(passwordResetTokenExchangeSchema.safeParse({ token: "a".repeat(43) }).success).toBe(true);
+    expect(passwordResetTokenExchangeSchema.safeParse({ token: "short" }).success).toBe(false);
+    expect(passwordResetTokenExchangeSchema.safeParse({ token: "a".repeat(44) }).success).toBe(false);
   });
 });

@@ -9,7 +9,7 @@ export default function ResetPasswordPage() {
         <p className="mt-8 text-sm font-semibold uppercase tracking-wide text-emerald-800">Account recovery</p>
         <h1 className="mt-2 text-3xl font-bold">Reset your password</h1>
         <p className="mt-2 text-sm leading-6 text-slate-600">
-          Verify with your enrolled authenticator, then complete the reset with a second code. A short-lived token is stored in a secure, same-site cookie; no reset email or SMS is sent.
+          Verify with your enrolled authenticator. When email delivery is enabled, open the short-lived reset link sent to your email; then enter a fresh authenticator code to finish.
         </p>
         <div className="mt-6"><PasswordResetForm /></div>
       </section>

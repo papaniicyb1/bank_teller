@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 function getErrorMessage(result: unknown, fallback: string): string {
   return result && typeof result === "object" && "error" in result
@@ -15,6 +15,39 @@ export function PasswordResetForm() {
   const [step, setStep] = useState<"verify" | "complete">("verify");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const exchangedEmailToken = useRef(false);
+
+  useEffect(() => {
+    if (exchangedEmailToken.current) return;
+    const token = new URLSearchParams(window.location.hash.slice(1)).get("token");
+    if (!token) return;
+
+    exchangedEmailToken.current = true;
+    window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+
+    void Promise.resolve().then(async () => {
+      setBusy(true);
+      setNotice("Verifying your secure reset link…");
+      try {
+        const response = await fetch("/api/auth/reset-password/token/exchange", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token }),
+        });
+        const result: unknown = await response.json();
+        if (!response.ok) {
+          setNotice(getErrorMessage(result, "This reset link is invalid or expired."));
+          return;
+        }
+        setStep("complete");
+        setNotice("Email link verified. Enter a fresh authenticator code to finish the reset.");
+      } catch {
+        setNotice("Password reset is temporarily unavailable. Try again later.");
+      } finally {
+        setBusy(false);
+      }
+    });
+  }, []);
 
   async function verifyIdentity(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,8 +65,13 @@ export function PasswordResetForm() {
         setNotice(getErrorMessage(result, "The account or authenticator code could not be verified."));
         return;
       }
-      setStep("complete");
-      setNotice("Verification complete. Enter your authenticator code again to finish the reset.");
+      const emailSent = result && typeof result === "object" && "emailSent" in result && result.emailSent === true;
+      if (emailSent) {
+        setNotice("If the account and authenticator code are valid, a reset link has been emailed. The link expires in 10 minutes.");
+      } else {
+        setStep("complete");
+        setNotice("Verification complete. Enter your authenticator code again to finish the reset.");
+      }
     } catch {
       setNotice("Password reset is temporarily unavailable. Try again later.");
     } finally {
@@ -71,6 +109,9 @@ export function PasswordResetForm() {
         If you lost access to your authenticator, this demo cannot verify your identity or restore that authenticator.
         Do not enter real account details.
       </p>
+      <p className="rounded-lg bg-slate-50 p-3 text-sm leading-5 text-slate-700">
+        Reset email addresses and links are processed by Resend when delivery is configured. Use fictional demo data only.
+      </p>
       {step === "verify" ? (
         <form className="space-y-4" onSubmit={verifyIdentity}>
           <label className="block text-sm font-medium">Demo email
@@ -93,7 +134,7 @@ export function PasswordResetForm() {
             <input className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5" name="password" type="password" autoComplete="new-password" minLength={12} maxLength={72} required />
             <span className="mt-1 block text-xs font-normal text-slate-500">12–72 characters with uppercase, lowercase and a number.</span>
           </label>
-          {notice && <p role={notice.startsWith("Verification complete") ? "status" : "alert"} className="rounded-lg bg-blue-50 p-3 text-sm text-blue-900">{notice}</p>}
+          {notice && <p role={notice.startsWith("Email link verified") || notice.startsWith("Verification complete") ? "status" : "alert"} className="rounded-lg bg-blue-50 p-3 text-sm text-blue-900">{notice}</p>}
           <button className="w-full rounded-lg bg-emerald-800 px-4 py-3 font-semibold text-white disabled:opacity-60" type="submit" disabled={busy}>
             {busy ? "Resetting…" : "Reset password"}
           </button>
